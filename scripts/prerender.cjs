@@ -494,6 +494,57 @@ if (fs.existsSync(snapshotPath)) {
   }
 }
 
+// 0. Enrich /results route with genuine Results & Alumni facts from snapshotData
+const resultsRoute = routes.find(r => r.path === 'results');
+if (resultsRoute) {
+  const realResults = Array.isArray(snapshotData.results) ? snapshotData.results : [];
+  const realAlumni = Array.isArray(snapshotData.alumni) ? snapshotData.alumni : [];
+
+  const resultsListHtml = realResults.length > 0 ? `
+    <h2 style="font-size:1.4rem;font-weight:700;color:#0f2b48;margin:24px 0 12px;">Verified NEET & Entrance Selections</h2>
+    <ul style="line-height:1.8;color:#334155;padding-left:20px;margin-bottom:28px;">
+      ${realResults.map(r => `<li><strong>${(r.studentName || '').trim()}</strong> — ${r.achievement || r.examType || ''}${r.year ? ` (${r.year})` : ''}</li>`).join('\n      ')}
+    </ul>
+  ` : '';
+
+  const alumniListHtml = realAlumni.length > 0 ? `
+    <h2 style="font-size:1.4rem;font-weight:700;color:#0f2b48;margin:24px 0 12px;">Institute APEX Alumni Network (Doctors, IITians & Researchers)</h2>
+    <ul style="line-height:1.8;color:#334155;padding-left:20px;margin-bottom:28px;">
+      ${realAlumni.map(a => {
+        const role = (a.currentRole || a.course || '').trim();
+        const college = (a.college || '').trim();
+        return `<li><strong>${(a.name || '').trim()}</strong>${role ? ` — ${role}` : ''}${college ? ` (${college})` : ''}</li>`;
+      }).join('\n      ')}
+    </ul>
+  ` : '';
+
+  resultsRoute.contentHtml = `
+    <section style="max-width:1200px;margin:30px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#0f2b48;">
+      <h1 style="font-size:2rem;font-weight:800;color:#0f2b48;margin-bottom:12px;">Our Proud Achievers, Toppers & Alumni — Institute APEX Jind</h1>
+      <p style="font-size:1.05rem;line-height:1.6;color:#334155;margin-bottom:20px;">
+        Verified NEET-UG, IIT-JEE, and medical college selections from Institute APEX, #1257 Urban Estate, Jind.
+      </p>
+      ${resultsListHtml}
+      ${alumniListHtml}
+    </section>
+  `;
+
+  if (realAlumni.length > 0) {
+    resultsRoute.schema = {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "Institute APEX",
+      "url": "https://instituteapex.in/results",
+      "alumni": realAlumni.map(a => ({
+        "@type": "Person",
+        "name": (a.name || '').trim(),
+        ...(a.currentRole || a.course ? { "jobTitle": (a.currentRole || a.course).trim() } : {}),
+        ...(a.college ? { "affiliation": { "@type": "Organization", "name": a.college.replace(/^From\s+/i, '').trim() } } : {})
+      }))
+    };
+  }
+}
+
 // 1. Dynamic Courses
 if (Array.isArray(snapshotData.courses)) {
   snapshotData.courses.forEach(c => {

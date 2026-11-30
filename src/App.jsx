@@ -1299,8 +1299,40 @@ function HomeView({ settings, navigate, openEnquiry, setVideoModalUrl, setSelect
     ? sortedResults 
     : sortedResults.filter(r => r.examType === activeResultTab);
 
+  const videoTestimonials = testimonials.filter(t => t.videoUrl && t.videoUrl.trim());
+  const homeEntitiesSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...videoTestimonials.map(item => ({
+        "@type": "VideoObject",
+        "name": `${item.studentName || 'Student'} - ${item.examType || 'NEET/JEE'} Review | Institute APEX Jind`,
+        "description": `${item.studentName || 'Student'}${item.rankBadge ? ` (${item.rankBadge})` : ''}${item.examType ? ` - ${item.examType}` : ''} student video review at Institute APEX Jind.`,
+        "thumbnailUrl": getYouTubeThumbnailUrl(item.videoUrl) || "https://instituteapex.in/logo_full.webp",
+        "embedUrl": getEmbedVideoUrl(item.videoUrl).replace(/\?autoplay=1.*$/, ''),
+        "contentUrl": item.videoUrl,
+        "uploadDate": item.createdAt || "2026-01-01T00:00:00+05:30"
+      })),
+      ...(alumni.length > 0 ? [{
+        "@type": "EducationalOrganization",
+        "name": settings.instituteName || "Institute APEX",
+        "url": "https://instituteapex.in/",
+        "alumni": alumni.map(alm => ({
+          "@type": "Person",
+          "name": (alm.name || '').trim(),
+          ...(alm.currentRole || alm.course ? { "jobTitle": (alm.currentRole || alm.course).trim() } : {}),
+          ...(alm.college ? { "affiliation": { "@type": "Organization", "name": alm.college.replace(/^From\s+/i, '').trim() } } : {})
+        }))
+      }] : [])
+    ]
+  };
+
   return (
     <div className="fade-in">
+      {(videoTestimonials.length > 0 || alumni.length > 0) && (
+        <Helmet>
+          <script type="application/ld+json">{JSON.stringify(homeEntitiesSchema)}</script>
+        </Helmet>
+      )}
       {/* 10-Image Banner Slideshow Section (Full Width) */}
       {settings.showSliders !== false && sliders.length > 0 && (
         <section className="slider-container" style={{ borderRadius: '0', marginTop: '0', boxShadow: 'none' }}>
@@ -1529,14 +1561,18 @@ function HomeView({ settings, navigate, openEnquiry, setVideoModalUrl, setSelect
           </div>
 
           <div className="alumni-grid">
-            {(showAllAlumni ? alumni : alumni.slice(0, 4)).map(alm => {
+            {alumni.map((alm, idx) => {
               const degreeRole = [alm.course, alm.currentRole]
                 .filter(Boolean)
                 .filter((v, i, a) => a.indexOf(v) === i)
                 .join(', ') || alm.currentRole || alm.course || '';
 
               return (
-                <div className="alumni-card" key={alm.id}>
+                <div 
+                  className="alumni-card" 
+                  key={alm.id} 
+                  style={!showAllAlumni && idx >= 4 ? { display: 'none' } : undefined}
+                >
                   <div className="alumni-photo-wrap">
                     <img 
                       src={alm.photo || "/logo.png"} 
