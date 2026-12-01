@@ -868,6 +868,7 @@ function StudentLayout({ children, settings, navigate, currentPath, openEnquiry 
             <nav className="desktop-nav" aria-label="Primary Navigation">
               <a href="/" className={`desktop-nav-link ${currentPath === '/' || currentPath === '/home' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/'); }}>Home</a>
               <a href="/courses" className={`desktop-nav-link ${currentPath === '/courses' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>Courses</a>
+              <a href="/results" className={`desktop-nav-link ${currentPath === '/results' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/results'); }}>Results</a>
               <a href="/scholarships" className={`desktop-nav-link ${currentPath === '/scholarships' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/scholarships'); }}>Scholarships</a>
               <a href="/online-prep" className={`desktop-nav-link ${currentPath === '/online-prep' || currentPath === '/student-portal' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/online-prep'); }}>Online Prep</a>
               <a href="/blogs" className={`desktop-nav-link ${currentPath === '/blogs' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/blogs'); }}>Blogs</a>
@@ -942,6 +943,7 @@ function StudentLayout({ children, settings, navigate, currentPath, openEnquiry 
             <nav className="mobile-drawer-nav" aria-label="Mobile Navigation">
               <a href="/" className={`mobile-nav-link ${currentPath === '/' || currentPath === '/home' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/'); setMobileMenuOpen(false); }}>Home</a>
               <a href="/courses" className={`mobile-nav-link ${currentPath === '/courses' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/courses'); setMobileMenuOpen(false); }}>Courses</a>
+              <a href="/results" className={`mobile-nav-link ${currentPath === '/results' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/results'); setMobileMenuOpen(false); }}>Results</a>
               <a href="/scholarships" className={`mobile-nav-link ${currentPath === '/scholarships' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/scholarships'); setMobileMenuOpen(false); }}>Scholarships</a>
               <a href="/online-prep" className={`mobile-nav-link ${currentPath === '/online-prep' || currentPath === '/student-portal' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/online-prep'); setMobileMenuOpen(false); }}>Online Prep</a>
               <a href="/blogs" className={`mobile-nav-link ${currentPath === '/blogs' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); navigate('/blogs'); setMobileMenuOpen(false); }}>Blogs</a>
@@ -1035,6 +1037,9 @@ function StudentLayout({ children, settings, navigate, currentPath, openEnquiry 
               <ul className="footer-links-list">
                 <li className="footer-link-item"><a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }}>Home</a></li>
                 <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>All Courses</a></li>
+                <li className="footer-link-item"><a href="/results" onClick={(e) => { e.preventDefault(); navigate('/results'); }}>Results &amp; Alumni</a></li>
+                <li className="footer-link-item"><a href="/blogs" onClick={(e) => { e.preventDefault(); navigate('/blogs'); }}>Blogs</a></li>
+                <li className="footer-link-item"><a href="/online-prep" onClick={(e) => { e.preventDefault(); navigate('/online-prep'); }}>Online Prep</a></li>
                 <li className="footer-link-item"><a href="/about" onClick={(e) => { e.preventDefault(); navigate('/about'); }}>About Us</a></li>
                 <li className="footer-link-item"><a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); }}>Contact Us</a></li>
                 <li className="footer-link-item"><a href="/scholarships" onClick={(e) => { e.preventDefault(); navigate('/scholarships'); }}>Scholarships</a></li>
@@ -1049,10 +1054,11 @@ function StudentLayout({ children, settings, navigate, currentPath, openEnquiry 
             <div className="footer-col">
               <span className="footer-col-title">Coaching Programs</span>
               <ul className="footer-links-list">
+                <li className="footer-link-item"><a href="/best-neet-coaching-in-jind" onClick={(e) => { e.preventDefault(); navigate('/best-neet-coaching-in-jind'); }}>Best NEET coaching in Jind</a></li>
                 <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>NEET medical prep</a></li>
                 <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>IIT-JEE prep tuition</a></li>
                 <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>Olympiads foundations</a></li>
-                <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>Class 9th & 10th tuitions</a></li>
+                <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>Class 9th &amp; 10th tuitions</a></li>
               </ul>
             </div>
 
