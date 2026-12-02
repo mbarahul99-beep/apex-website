@@ -14,79 +14,172 @@ const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
 const routes = [
   {
     path: 'courses',
-    title: 'NEET & IIT-JEE Coaching Courses in Jind | Institute APEX (CBSE & ICSE)',
-    description: 'Explore classroom coaching programs for NEET (Medical), IIT-JEE (Main & Advanced), and Foundation (Classes 9th & 10th) at Institute APEX, Urban Estate, Jind. Small batches & 16+ years of top ranks.',
+    title: 'NEET, IIT-JEE & Foundation Courses in Jind | Institute APEX',
+    description: 'Explore NEET, IIT-JEE & Class 9-12 Foundation courses at Institute APEX, Urban Estate Jind. Small batches, NCERT mastery & ASAT scholarships. Call 99920-17067.',
     canonical: 'https://instituteapex.in/courses',
     heading: 'Coaching Courses & Academic Programs at Institute APEX Jind',
     contentHtml: `
       <section style="max-width:1200px;margin:30px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#0f2b48;">
-        <h1 style="font-size:2rem;font-weight:800;color:#0f2b48;margin-bottom:12px;">Premier Coaching Courses for NEET, IIT-JEE & Foundation in Jind</h1>
-        <p style="font-size:1.05rem;line-height:1.6;color:#334155;margin-bottom:28px;">
-          Institute APEX offers comprehensive classroom programs designed by veteran educators with 16+ years of proven top ranks in medical and engineering entrance examinations. Located at Urban Estate, Jind, our campus provides rigorous syllabus coverage, daily doubt resolution, and personalized attention.
+        <h1 style="font-size:2rem;font-weight:800;color:#0f2b48;margin-bottom:12px;">NEET, IIT-JEE &amp; Foundation Courses in Jind</h1>
+        <p style="font-size:1.05rem;line-height:1.65;color:#334155;margin-bottom:24px;">
+          Institute APEX (#1257, Urban Estate, Near HUDA Ground, Jind-126102) offers focused offline classroom coaching courses for <strong>NEET (UG)</strong>, <strong>IIT-JEE (Main &amp; Advanced)</strong>, and <strong>CBSE, ICSE &amp; HBSE Board Examinations</strong> for Classes 9th to 12th and Droppers. Operating since 2009 under the guidance of Director N. Dhanda, our programs combine NCERT line-by-line mastery, small batch sizes, daily face-to-face doubt clearance, and regular OMR/CBT test series.
         </p>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:24px;margin-bottom:40px;">
+        <div style="margin-bottom:28px;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#f8fafc;">
+          <img src="/course_neet.webp" alt="NEET, IIT-JEE and Foundation Coaching Courses at Institute APEX Jind" style="width:100%;height:auto;display:block;max-height:420px;object-fit:contain;" />
+        </div>
+
+        <h2 style="font-size:1.45rem;font-weight:700;color:#0f2b48;margin:28px 0 14px;">Classroom Coaching Programs Available at Institute APEX</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:24px;margin-bottom:32px;">
           <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
-            <h2 style="font-size:1.35rem;font-weight:700;color:#0369a1;margin-bottom:8px;">NEET (UG) Medical Entrance Course</h2>
-            <p style="font-size:0.95rem;color:#475569;line-height:1.5;">Targeted 1-Year & 2-Year comprehensive preparation for Class 11th, 12th & Droppers covering Physics, Chemistry, and Biology (NCERT-focused + Advanced Level).</p>
-            <ul style="padding-left:20px;font-size:0.9rem;color:#334155;line-height:1.6;">
-              <li>Comprehensive NCERT line-by-line coverage</li>
-              <li>Weekly OMR-based NEET pattern mock tests</li>
-              <li>Small batch sizes for focused personal attention</li>
+            <h3 style="font-size:1.25rem;font-weight:700;color:#0369a1;margin-bottom:8px;"><a href="/courses/c1" style="color:#0369a1;text-decoration:none;">NEET (UG) Integrated &amp; Repeater Course</a></h3>
+            <p style="font-size:0.95rem;color:#475569;line-height:1.6;">1-Year, 2-Year, and Dropper classroom batches covering Physics, Chemistry, Botany, and Zoology for medical aspirants in Jind.</p>
+            <ul style="padding-left:20px;font-size:0.92rem;color:#334155;line-height:1.7;">
+              <li>100% NCERT line-by-line conceptual coverage and Exemplar practice</li>
+              <li>Weekly 720-mark Sunday OMR mock tests matching NTA NEET pattern</li>
+              <li>Printed chapter-wise DPPs with 36 years NEET &amp; AIPMT PYQs</li>
+              <li><a href="/courses/c1" style="color:#0284c7;font-weight:600;">View NEET Course Curriculum &rarr;</a></li>
             </ul>
           </div>
 
           <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
-            <h2 style="font-size:1.35rem;font-weight:700;color:#0369a1;margin-bottom:8px;">IIT-JEE (Main & Advanced) Engineering</h2>
-            <p style="font-size:0.95rem;color:#475569;line-height:1.5;">Integrated foundation and advanced problem-solving in Physics, Chemistry, and Mathematics for Class 11th, 12th, and repeaters.</p>
-            <ul style="padding-left:20px;font-size:0.9rem;color:#334155;line-height:1.6;">
-              <li>Conceptual numerical mastery from fundamentals to JEE Adv</li>
-              <li>Computer-Based Test (CBT) portal practice</li>
-              <li>Daily Practice Problem (DPP) sets with doubt removal</li>
+            <h3 style="font-size:1.25rem;font-weight:700;color:#0369a1;margin-bottom:8px;"><a href="/courses/c2" style="color:#0369a1;text-decoration:none;">IIT-JEE (Main &amp; Advanced) Program</a></h3>
+            <p style="font-size:0.95rem;color:#475569;line-height:1.6;">Structured classroom preparation in Physics, Chemistry, and Mathematics for Class 11th, 12th, and repeater engineering aspirants.</p>
+            <ul style="padding-left:20px;font-size:0.92rem;color:#334155;line-height:1.7;">
+              <li>Step-by-step progression from board fundamentals to JEE Advanced numericals</li>
+              <li>Computer-Based Test (CBT) practice on our <a href="/online-prep" style="color:#0284c7;">Online Prep Portal</a></li>
+              <li>Board exam synchronization for CBSE, ICSE &amp; HBSE Class 11–12</li>
+              <li><a href="/courses/c2" style="color:#0284c7;font-weight:600;">View IIT-JEE Course Curriculum &rarr;</a></li>
             </ul>
           </div>
 
           <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
-            <h2 style="font-size:1.35rem;font-weight:700;color:#0369a1;margin-bottom:8px;">Junior Science & Maths Foundation (Classes 9th & 10th)</h2>
-            <p style="font-size:0.95rem;color:#475569;line-height:1.5;">Early competitive edge for CBSE, ICSE, and State Boards with special orientation for Olympiads and NTSE.</p>
-            <ul style="padding-left:20px;font-size:0.9rem;color:#334155;line-height:1.6;">
-              <li>Complete school board distinction prep</li>
-              <li>Analytical reasoning and scientific problem solving</li>
-              <li>Strong mathematical aptitude training</li>
+            <h3 style="font-size:1.25rem;font-weight:700;color:#0369a1;margin-bottom:8px;"><a href="/courses/c3" style="color:#0369a1;text-decoration:none;">Foundation Program (Classes 9th &amp; 10th)</a></h3>
+            <p style="font-size:0.95rem;color:#475569;line-height:1.6;">Early Science and Mathematics mastery for CBSE, ICSE, and State Board students aiming for 95%+ board scores and Olympiads.</p>
+            <ul style="padding-left:20px;font-size:0.92rem;color:#334155;line-height:1.7;">
+              <li>Complete NCERT and reference book preparation for school board distinctions</li>
+              <li>NTSE, Science Olympiad, and Maths Olympiad logical reasoning drills</li>
+              <li>Strong analytical base before entering Class 11 NEET or JEE tracks</li>
+              <li><a href="/courses/c3" style="color:#0284c7;font-weight:600;">View Class 9–10 Foundation Details &rarr;</a></li>
             </ul>
           </div>
         </div>
 
+        <h2 style="font-size:1.45rem;font-weight:700;color:#0f2b48;margin:28px 0 14px;">Course Comparison: Batches, Target Exams &amp; Boards Covered</h2>
+        <div style="overflow-x:auto;margin-bottom:32px;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.94rem;background:#fff;">
+            <thead>
+              <tr style="background:#0f2b48;color:#fff;">
+                <th style="padding:12px;border:1px solid #cbd5e1;text-align:left;">Course Name</th>
+                <th style="padding:12px;border:1px solid #cbd5e1;text-align:left;">Target Students</th>
+                <th style="padding:12px;border:1px solid #cbd5e1;text-align:left;">Subjects Taught</th>
+                <th style="padding:12px;border:1px solid #cbd5e1;text-align:left;">Boards &amp; Testing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:10px;border:1px solid #cbd5e1;"><strong>NEET Integrated &amp; Repeater</strong></td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">Class 11, Class 12 &amp; Droppers</td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">Physics, Chemistry, Botany, Zoology</td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">CBSE / ICSE / HBSE + Weekly OMR</td>
+              </tr>
+              <tr style="background:#f8fafc;">
+                <td style="padding:10px;border:1px solid #cbd5e1;"><strong>IIT-JEE Main &amp; Advanced</strong></td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">Class 11, Class 12 &amp; Repeaters</td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">Physics, Chemistry, Mathematics</td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">CBSE / ICSE / HBSE + CBT &amp; OMR</td>
+              </tr>
+              <tr>
+                <td style="padding:10px;border:1px solid #cbd5e1;"><strong>Junior Foundation Batch</strong></td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">Class 9th &amp; Class 10th</td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">Science, Mathematics, Aptitude</td>
+                <td style="padding:10px;border:1px solid #cbd5e1;">School Boards + Olympiads &amp; NTSE</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 style="font-size:1.45rem;font-weight:700;color:#0f2b48;margin:28px 0 12px;">How Institute APEX Classroom Coaching Works</h2>
+        <ul style="padding-left:20px;font-size:0.96rem;color:#334155;line-height:1.75;margin-bottom:28px;">
+          <li><strong>Small Batch Sizes:</strong> Limited students per classroom so teachers personally monitor attendance, homework, and test performance.</li>
+          <li><strong>Daily 1-on-1 Doubt Resolution:</strong> Students clear difficult numericals and concepts directly with subject faculty after every lecture.</li>
+          <li><strong>Proven Local Selections:</strong> View our verified <a href="/results" style="color:#0284c7;font-weight:600;">NEET &amp; IIT-JEE Results and Alumni Network</a> across AIIMS, MAMC, VMMC, PGIMS Rohtak, and IITs.</li>
+          <li><strong>Dedicated NEET Guide:</strong> Read our full <a href="/best-neet-coaching-in-jind" style="color:#0284c7;font-weight:600;">Best NEET Coaching in Jind</a> curriculum guide.</li>
+        </ul>
+
         <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:16px;">Frequently Asked Questions (FAQs)</h2>
-        <div style="background:#f8fafc;padding:20px;border-radius:12px;margin-bottom:30px;">
-          <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">How can I enroll in Institute APEX courses?</h3>
-          <p style="font-size:0.95rem;color:#475569;line-height:1.5;margin-bottom:16px;">Visit our campus at #1257, Urban Estate, Near HUDA Ground, Jind, or call 99920-17067 / 01681-247700 to speak with an academic counselor about current courses and admissions.</p>
-          <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">Are scholarships available for bright students?</h3>
-          <p style="font-size:0.95rem;color:#475569;line-height:1.5;">Yes, we conduct the ASAT (APEX Scholarship Admission Test) offering up to 90% tuition fee concessions based on merit.</p>
+        <div style="background:#f8fafc;padding:20px;border-radius:12px;margin-bottom:30px;border:1px solid #e2e8f0;">
+          <h3 style="font-size:1.08rem;font-weight:700;margin-bottom:6px;">How can I enroll in Institute APEX courses in Jind?</h3>
+          <p style="font-size:0.95rem;color:#475569;line-height:1.6;margin-bottom:16px;">Visit our campus at <a href="https://share.google/Z2gJxrqO0cMQCY8VV" target="_blank" rel="noopener noreferrer" style="color:#0284c7;">#1257, Urban Estate, Near HUDA Ground, Jind</a> (Monday–Sunday, 8:00 AM – 7:00 PM), call <strong>99920-17067</strong> / <strong>01681-247700</strong>, or reach us on our <a href="/contact" style="color:#0284c7;">Contact Page</a>.</p>
+          <h3 style="font-size:1.08rem;font-weight:700;margin-bottom:6px;">Are scholarships available for coaching fees?</h3>
+          <p style="font-size:0.95rem;color:#475569;line-height:1.6;margin-bottom:16px;">Yes. Our <a href="/scholarships" style="color:#0284c7;">ASAT (APEX Scholarship Admission Test)</a> offers up to 90% tuition fee concessions based on test rank or Class 10/12 board merit.</p>
+          <h3 style="font-size:1.08rem;font-weight:700;margin-bottom:6px;">Do you prepare students for school board exams alongside NEET and JEE?</h3>
+          <p style="font-size:0.95rem;color:#475569;line-height:1.6;">Yes. All Class 9th–12th batches include subjective answer-writing practice and derivations aligned with CBSE, ICSE, and HBSE board syllabi.</p>
         </div>
       </section>
     `,
     schema: {
       "@context": "https://schema.org",
-      "@type": "ItemList",
-      "itemListElement": [
+      "@graph": [
         {
-          "@type": "Course",
-          "name": "NEET (UG) Medical Classroom Coaching",
-          "description": "Comprehensive 1-year and 2-year classroom coaching for NEET medical entrance at Jind.",
-          "provider": { "@type": "EducationalOrganization", "name": "Institute APEX", "url": "https://instituteapex.in" }
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://instituteapex.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Courses", "item": "https://instituteapex.in/courses" }
+          ]
         },
         {
-          "@type": "Course",
-          "name": "IIT-JEE (Main & Advanced) Entrance Coaching",
-          "description": "Intensive Physics, Chemistry, and Mathematics engineering preparation in Jind.",
-          "provider": { "@type": "EducationalOrganization", "name": "Institute APEX", "url": "https://instituteapex.in" }
+          "@type": "ItemList",
+          "name": "Institute APEX Coaching Courses in Jind",
+          "itemListElement": [
+            {
+              "@type": "Course",
+              "name": "NEET (UG) Medical Classroom Coaching",
+              "description": "Comprehensive 1-year and 2-year classroom coaching for NEET medical entrance at Jind.",
+              "provider": { "@type": "EducationalOrganization", "name": "Institute APEX", "url": "https://instituteapex.in" }
+            },
+            {
+              "@type": "Course",
+              "name": "IIT-JEE (Main & Advanced) Entrance Coaching",
+              "description": "Intensive Physics, Chemistry, and Mathematics engineering preparation in Jind.",
+              "provider": { "@type": "EducationalOrganization", "name": "Institute APEX", "url": "https://instituteapex.in" }
+            },
+            {
+              "@type": "Course",
+              "name": "Class 9th & 10th Junior Science & Maths Foundation",
+              "description": "Board exam distinction and Olympiad foundation program for Classes 9 and 10.",
+              "provider": { "@type": "EducationalOrganization", "name": "Institute APEX", "url": "https://instituteapex.in" }
+            }
+          ]
         },
         {
-          "@type": "Course",
-          "name": "Class 9th & 10th Junior Science & Maths Foundation",
-          "description": "Board exam distinction and Olympiad foundation program for Classes 9 and 10.",
-          "provider": { "@type": "EducationalOrganization", "name": "Institute APEX", "url": "https://instituteapex.in" }
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How can I enroll in Institute APEX courses in Jind?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Visit our campus at #1257, Urban Estate, Near HUDA Ground, Jind (Monday-Sunday, 8:00 AM - 7:00 PM) or call 99920-17067 / 01681-247700."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Are scholarships available for coaching fees?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. The ASAT (APEX Scholarship Admission Test) offers up to 90% tuition fee concessions based on test rank or Class 10/12 board merit."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do you prepare students for school board exams alongside NEET and JEE?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. All Class 9th-12th batches include subjective answer-writing practice and derivations aligned with CBSE, ICSE, and HBSE board syllabi."
+              }
+            }
+          ]
         }
       ]
     }

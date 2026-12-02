@@ -1689,51 +1689,59 @@ function SeoChecklistAssistant({
   const rawContent = (content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   const wordCount = rawContent ? (rawContent.match(/\b\w+\b/g) || []).length : 0;
   const kw = (focusKeyword || '').toLowerCase().trim();
+  const kwSlug = kw.replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
   const hasKeyword = kw.length > 2;
   const kwInTitle = hasKeyword && effectiveTitle.toLowerCase().includes(kw);
   const titleLen = effectiveTitle.length;
-  const titleLenOk = titleLen >= 35 && titleLen <= 65;
+  const titleLenOk = titleLen >= 45 && titleLen <= 60;
 
   const kwInDesc = hasKeyword && effectiveDesc.toLowerCase().includes(kw);
   const descLen = effectiveDesc.length;
-  const descLenOk = descLen >= 110 && descLen <= 165;
+  const descLenOk = descLen >= 135 && descLen <= 160;
 
   const slugClean = slug && /^[a-z0-9-]+$/.test(slug) && !slug.startsWith('-') && !slug.endsWith('-');
+  const kwInSlug = hasKeyword && kwSlug && (slug || '').toLowerCase().includes(kwSlug);
+  const introText = rawContent.slice(0, Math.max(150, Math.floor(rawContent.length * 0.15))).toLowerCase();
+  const kwInIntro = hasKeyword && introText.includes(kw);
   const hasHeadings = /<h[2-4][^>]*>/i.test(content || '');
+  const hasInternalLinks = /href=["']\/[^"']+["']/i.test(content || '');
 
-  const contentDepthOk = wordCount >= 300;
-  const contentDepthFair = wordCount >= 150;
-  const hasMedia = Boolean(coverImage);
+  const contentDepthOk = wordCount >= 600;
+  const contentDepthFair = wordCount >= 300;
+  const hasMedia = Boolean(coverImage) || /<img[^>]+alt=["'][^"']+["']/i.test(content || '');
 
   let score = 0;
-  if (hasKeyword) score += 10;
-  if (kwInTitle) score += 15;
-  if (titleLenOk) score += 15; else if (titleLen > 15) score += 8;
-  if (kwInDesc) score += 15;
-  if (descLenOk) score += 15; else if (descLen > 50) score += 8;
-  if (slugClean) score += 10;
-  if (hasHeadings) score += 10;
-  if (contentDepthOk) score += 10; else if (contentDepthFair) score += 5;
-  if (hasMedia) score += 5;
+  if (hasKeyword) score += 8;
+  if (kwInTitle) score += 12;
+  if (titleLenOk) score += 12; else if (titleLen >= 30 && titleLen <= 65) score += 6;
+  if (kwInDesc) score += 10;
+  if (descLenOk) score += 12; else if (descLen >= 100 && descLen <= 170) score += 6;
+  if (slugClean) score += 6;
+  if (kwInSlug) score += 8;
+  if (kwInIntro) score += 8;
+  if (hasHeadings) score += 8;
+  if (hasInternalLinks) score += 6;
+  if (contentDepthOk) score += 10; else if (contentDepthFair) score += 6; else if (wordCount >= 150) score += 2;
+  if (hasMedia) score += 6;
   score = Math.min(100, score);
 
-  const scoreColor = score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
-  const scoreLabel = score >= 80 ? 'Ready to Rank on Google' : score >= 50 ? 'Good Start - Needs Tuning' : 'Needs Optimization';
+  const scoreColor = score >= 80 ? '#16a34a' : score >= 55 ? '#d97706' : '#dc2626';
+  const scoreLabel = score >= 80 ? 'RankMath Green (Ready to Rank)' : score >= 55 ? 'Good Start - Needs Tuning' : 'Needs Optimization';
 
   return (
     <div className="admin-card" style={{ padding: '16px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', marginTop: '16px', marginBottom: '20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
         <div>
           <span style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--navy-blue)', display: 'block' }}>
-            🔍 Google SEO Indexing &amp; Ranking Assistant
+            🔍 RankMath-Style Google SEO &amp; Indexing Assistant
           </span>
           <span style={{ fontSize: '0.74rem', color: '#64748b' }}>
-            Real-time checks to ensure this page gets crawled, indexed, and separately ranked on Google.
+            Real-time RankMath &amp; Google indexing checks (aim for 80+/100 before publishing).
           </span>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <span style={{ fontSize: '1.1rem', fontWeight: 800, color: scoreColor }}>{score}/100</span>
+          <span style={{ fontSize: '1.15rem', fontWeight: 800, color: scoreColor }}>{score}/100</span>
           <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: scoreColor }}>{scoreLabel}</span>
         </div>
       </div>
@@ -1741,7 +1749,7 @@ function SeoChecklistAssistant({
       {setFocusKeyword && (
         <div style={{ marginBottom: '14px', background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
           <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-            Target Focus Keyword (e.g. &ldquo;neet coaching jind&rdquo; or &ldquo;iit jee foundation&rdquo;)
+            Target Focus Keyword (e.g. &ldquo;neet coaching in jind&rdquo; or &ldquo;iit jee foundation jind&rdquo;)
           </label>
           <input
             type="text"
@@ -1756,9 +1764,9 @@ function SeoChecklistAssistant({
       {/* Google Search Listing Preview */}
       <div style={{ background: '#ffffff', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '14px' }}>
         <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '8px' }}>
-          Google Search Listing Preview
+          Google Mobile Search Preview
         </span>
-        <div style={{ fontFamily: 'Arial, sans-serif' }}>
+        <div style={{ fontFamily: 'Arial, sans-serif', maxWidth: '580px' }}>
           <div style={{ fontSize: '0.78rem', color: '#202124', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
             <span style={{ color: '#1a0dab', fontWeight: 500 }}>instituteapex.in</span>
             <span style={{ color: '#5f6368' }}>&rsaquo; {basePath.replace(/^\/|\/$/g, '')} &rsaquo; {slug || 'slug'}</span>
@@ -1777,14 +1785,14 @@ function SeoChecklistAssistant({
         <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${titleLenOk ? '#bbf7d0' : '#fecaca'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
           <span style={{ fontSize: '0.95rem' }}>{titleLenOk ? '✅' : '⚠️'}</span>
           <div style={{ fontSize: '0.76rem', color: '#334155' }}>
-            <strong>Title Length:</strong> {titleLen} / 60 chars {titleLenOk ? '(Optimal)' : titleLen < 35 ? '(Too short, aim for 40-60)' : '(May be truncated)'}
+            <strong>Title Length:</strong> {titleLen} / 60 chars {titleLenOk ? '(Optimal 45–60)' : titleLen < 45 ? '(Too short, aim for 45–60)' : '(Over 60 — will truncate)'}
           </div>
         </div>
 
         <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${descLenOk ? '#bbf7d0' : '#fecaca'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
           <span style={{ fontSize: '0.95rem' }}>{descLenOk ? '✅' : '⚠️'}</span>
           <div style={{ fontSize: '0.76rem', color: '#334155' }}>
-            <strong>Meta Description:</strong> {descLen} / 155 chars {descLenOk ? '(Optimal)' : descLen < 110 ? '(Too short, add more details)' : '(A bit long)'}
+            <strong>Meta Description:</strong> {descLen} / 160 chars {descLenOk ? '(Optimal 135–160)' : descLen < 135 ? '(Too short, aim for 135–160)' : '(Over 160 — will truncate)'}
           </div>
         </div>
 
@@ -1792,7 +1800,7 @@ function SeoChecklistAssistant({
           <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${kwInTitle ? '#bbf7d0' : '#fed7aa'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
             <span style={{ fontSize: '0.95rem' }}>{kwInTitle ? '✅' : '💡'}</span>
             <div style={{ fontSize: '0.76rem', color: '#334155' }}>
-              <strong>Focus Keyword in Title:</strong> {kwInTitle ? 'Found in title' : 'Include focus keyword in title'}
+              <strong>Keyword in Title:</strong> {kwInTitle ? 'Found in title' : 'Include focus keyword in title'}
             </div>
           </div>
         )}
@@ -1801,7 +1809,25 @@ function SeoChecklistAssistant({
           <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${kwInDesc ? '#bbf7d0' : '#fed7aa'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
             <span style={{ fontSize: '0.95rem' }}>{kwInDesc ? '✅' : '💡'}</span>
             <div style={{ fontSize: '0.76rem', color: '#334155' }}>
-              <strong>Focus Keyword in Snippet:</strong> {kwInDesc ? 'Found in description' : 'Include focus keyword in description'}
+              <strong>Keyword in Description:</strong> {kwInDesc ? 'Found in meta description' : 'Include focus keyword in snippet'}
+            </div>
+          </div>
+        )}
+
+        {hasKeyword && (
+          <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${kwInIntro ? '#bbf7d0' : '#fed7aa'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+            <span style={{ fontSize: '0.95rem' }}>{kwInIntro ? '✅' : '💡'}</span>
+            <div style={{ fontSize: '0.76rem', color: '#334155' }}>
+              <strong>Keyword in Intro:</strong> {kwInIntro ? 'Appears in opening paragraph' : 'Mention focus keyword in first 10%'}
+            </div>
+          </div>
+        )}
+
+        {hasKeyword && (
+          <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${kwInSlug ? '#bbf7d0' : '#fed7aa'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+            <span style={{ fontSize: '0.95rem' }}>{kwInSlug ? '✅' : '💡'}</span>
+            <div style={{ fontSize: '0.76rem', color: '#334155' }}>
+              <strong>Keyword in URL Slug:</strong> {kwInSlug ? 'Found in URL slug' : 'Include focus keyword words in slug'}
             </div>
           </div>
         )}
@@ -1809,14 +1835,21 @@ function SeoChecklistAssistant({
         <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${hasHeadings ? '#bbf7d0' : '#fed7aa'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
           <span style={{ fontSize: '0.95rem' }}>{hasHeadings ? '✅' : '💡'}</span>
           <div style={{ fontSize: '0.76rem', color: '#334155' }}>
-            <strong>Headings Structure:</strong> {hasHeadings ? 'H2/H3 headings found' : 'Use H2/H3 buttons above'}
+            <strong>Headings Structure:</strong> {hasHeadings ? 'H2/H3 headings found' : 'Use H2/H3 subheadings'}
+          </div>
+        </div>
+
+        <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${hasInternalLinks ? '#bbf7d0' : '#fed7aa'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+          <span style={{ fontSize: '0.95rem' }}>{hasInternalLinks ? '✅' : '🔗'}</span>
+          <div style={{ fontSize: '0.76rem', color: '#334155' }}>
+            <strong>Internal Links:</strong> {hasInternalLinks ? 'Links to site pages found' : 'Link to /courses, /results, or /contact'}
           </div>
         </div>
 
         <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${contentDepthOk ? '#bbf7d0' : contentDepthFair ? '#fde68a' : '#fecaca'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
           <span style={{ fontSize: '0.95rem' }}>{contentDepthOk ? '✅' : contentDepthFair ? '⚠️' : '❌'}</span>
           <div style={{ fontSize: '0.76rem', color: '#334155' }}>
-            <strong>Content Depth:</strong> {wordCount} words {contentDepthOk ? '(Great for Google indexing)' : contentDepthFair ? '(Fair, 300+ words recommended)' : '(Thin content risk)'}
+            <strong>Content Depth:</strong> {wordCount} words {contentDepthOk ? '(RankMath Optimal: 600+)' : contentDepthFair ? '(Fair: aim for 600+ words)' : '(Thin content: under 300 words)'}
           </div>
         </div>
 
@@ -1830,7 +1863,7 @@ function SeoChecklistAssistant({
         <div style={{ background: '#fff', padding: '8px 10px', borderRadius: '6px', border: `1px solid ${hasMedia ? '#bbf7d0' : '#f1f5f9'}`, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
           <span style={{ fontSize: '0.95rem' }}>{hasMedia ? '✅' : '📷'}</span>
           <div style={{ fontSize: '0.76rem', color: '#334155' }}>
-            <strong>Featured Image:</strong> {hasMedia ? 'Cover image attached' : 'Add cover image for rich snippets'}
+            <strong>Featured Image / Alt:</strong> {hasMedia ? 'Image attached' : 'Add cover image or image with alt text'}
           </div>
         </div>
       </div>

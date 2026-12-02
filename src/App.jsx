@@ -506,9 +506,9 @@ function StudentLayout({ children, settings, navigate, currentPath, openEnquiry 
   let siteKeywords = settings.seoKeywords || "Best Coaching For NEET in Jind, Best NEET coaching in Jind, Best IIT Coaching in Jind, Best Coaching for 10th CBSE in Jind, Best Coaching for 12th Science in Jind, apex institute jind, coaching classes in jind haryana";
 
   if (cleanPath === '/courses') {
-    siteTitle = 'NEET & IIT-JEE Coaching Courses in Jind | Institute APEX (CBSE & ICSE)';
-    siteDesc = 'Explore classroom coaching programs for NEET (Medical), IIT-JEE (Main & Advanced), and Foundation (Classes 9th & 10th) at Institute APEX, Urban Estate, Jind. Small batches & 16+ years of top ranks.';
-    siteKeywords = 'Best Coaching For NEET in Jind, Best NEET coaching in Jind, Best IIT Coaching in Jind, Best Coaching for 10th CBSE in Jind, Best ICSE Coaching in Jind, Best Coaching for 12th Science in Jind, cbse tuition jind, icse tuition jind';
+    siteTitle = 'NEET, IIT-JEE & Foundation Courses in Jind | Institute APEX';
+    siteDesc = 'Explore NEET, IIT-JEE & Class 9-12 Foundation courses at Institute APEX, Urban Estate Jind. Small batches, NCERT mastery & ASAT scholarships. Call 99920-17067.';
+    siteKeywords = 'NEET coaching courses in Jind, IIT-JEE coaching Jind, Class 9 and 10 foundation Jind, CBSE coaching Jind, ICSE tuition Jind, Institute APEX courses';
   } else if (cleanPath.startsWith('/courses/')) {
     const courseId = cleanPath.substring(9);
     const course = dbService.getCourse(courseId) || (dbService.getCourses() || []).find(c => 
@@ -2041,6 +2041,76 @@ function CoursesListView({ navigate, openEnquiry, setSelectedCourseDetails }) {
           </div>
         ))}
       </div>
+
+      {/* Program Comparison & Academic Details (Unique Course Page Depth) */}
+      <section style={{ marginTop: '40px', marginBottom: '48px' }}>
+        <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--navy-dark)', marginBottom: '12px' }}>
+          Course Comparison: Batches, Target Exams &amp; Boards Covered
+        </h2>
+        <p style={{ fontSize: '0.95rem', color: '#475569', lineHeight: 1.65, marginBottom: '18px' }}>
+          Operating since 2009 at #1257, Urban Estate, Near HUDA Ground, Jind, Institute APEX designs every classroom program for both competitive entrance rank and school board excellence (CBSE, ICSE &amp; HBSE).
+        </p>
+
+        <div style={{ overflowX: 'auto', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '30px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.92rem', background: '#fff' }}>
+            <thead>
+              <tr style={{ background: '#0f2b48', color: '#fff' }}>
+                <th style={{ padding: '12px 14px', textAlign: 'left' }}>Course Program</th>
+                <th style={{ padding: '12px 14px', textAlign: 'left' }}>Target Classes</th>
+                <th style={{ padding: '12px 14px', textAlign: 'left' }}>Subjects Covered</th>
+                <th style={{ padding: '12px 14px', textAlign: 'left' }}>Testing &amp; Boards</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+                <td style={{ padding: '11px 14px', fontWeight: 700, color: '#0369a1' }}>NEET (UG) Medical Coaching</td>
+                <td style={{ padding: '11px 14px' }}>Class 11, 12 &amp; Droppers</td>
+                <td style={{ padding: '11px 14px' }}>Physics, Chemistry, Botany, Zoology</td>
+                <td style={{ padding: '11px 14px' }}>Weekly 720-Mark OMR + CBSE / ICSE / HBSE</td>
+              </tr>
+              <tr style={{ borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                <td style={{ padding: '11px 14px', fontWeight: 700, color: '#0369a1' }}>IIT-JEE (Main &amp; Advanced)</td>
+                <td style={{ padding: '11px 14px' }}>Class 11, 12 &amp; Repeaters</td>
+                <td style={{ padding: '11px 14px' }}>Physics, Chemistry, Mathematics</td>
+                <td style={{ padding: '11px 14px' }}>CBT Online Portal + OMR + School Boards</td>
+              </tr>
+              <tr>
+                <td style={{ padding: '11px 14px', fontWeight: 700, color: '#0369a1' }}>Junior Science &amp; Maths Foundation</td>
+                <td style={{ padding: '11px 14px' }}>Class 9th &amp; Class 10th</td>
+                <td style={{ padding: '11px 14px' }}>Science, Mathematics, Aptitude</td>
+                <td style={{ padding: '11px 14px' }}>Board Distinction + NTSE &amp; Olympiads</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px', marginBottom: '28px' }}>
+          <div style={{ background: '#f8fafc', padding: '18px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f2b48', marginBottom: '6px' }}>Small Batches &amp; Daily Doubt Removal</h3>
+            <p style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.55, margin: 0 }}>
+              Limited seats per batch ensure every student clears Physics numericals, Chemistry mechanisms, and Biology NCERT concepts face-to-face with subject faculty.
+            </p>
+          </div>
+          <div style={{ background: '#f8fafc', padding: '18px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f2b48', marginBottom: '6px' }}>ASAT Scholarships &amp; Verified Results</h3>
+            <p style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.55, margin: 0 }}>
+              Apply for up to 90% tuition fee waiver via our <a href="/scholarships" onClick={(e) => { e.preventDefault(); navigate('/scholarships'); }} style={{ color: '#0284c7', fontWeight: 600 }}>ASAT Scholarship Test</a>, or explore our <a href="/results" onClick={(e) => { e.preventDefault(); navigate('/results'); }} style={{ color: '#0284c7', fontWeight: 600 }}>NEET &amp; JEE Results &amp; Alumni</a>.
+            </p>
+          </div>
+        </div>
+
+        <div style={{ background: '#f8fafc', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+          <h2 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#0f2b48', marginBottom: '12px' }}>Course Admissions FAQs</h2>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f2b48', marginBottom: '4px' }}>How can I enroll in Institute APEX courses in Jind?</h3>
+          <p style={{ fontSize: '0.92rem', color: '#475569', lineHeight: 1.6, marginBottom: '14px' }}>
+            Visit our campus at #1257, Urban Estate, Near HUDA Ground, Jind (Monday–Sunday, 8:00 AM – 7:00 PM) or call <strong>99920-17067</strong> / <strong>01681-247700</strong>.
+          </p>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f2b48', marginBottom: '4px' }}>Do you cover school board exams alongside NEET and IIT-JEE?</h3>
+          <p style={{ fontSize: '0.92rem', color: '#475569', lineHeight: 1.6, margin: 0 }}>
+            Yes. All Class 9th–12th batches include subjective derivations and board-pattern answer writing for CBSE, ICSE, and HBSE alongside objective entrance drills.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
