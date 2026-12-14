@@ -776,8 +776,9 @@ routes.forEach(route => {
     return '';
   });
 
-  // 4. Inject dedicated JSON-LD Schema
+  // 4. Replace homepage JSON-LD with dedicated route JSON-LD Schema (prevents duplicate FAQPage conflicts)
   if (route.schema) {
+    html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, '');
     const schemaTag = `\n    <script type="application/ld+json">${JSON.stringify(route.schema, null, 2)}</script>`;
     html = html.replace('</head>', `${schemaTag}\n  </head>`);
   }
