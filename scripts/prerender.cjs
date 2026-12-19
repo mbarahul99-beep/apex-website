@@ -296,11 +296,14 @@ const routes = [
           </p>
         </div>
         <div style="background:#f8fafc;border-radius:12px;padding:24px;">
-          <h2 style="font-size:1.35rem;font-weight:700;color:#0369a1;margin-bottom:10px;">Campus & Contact Details</h2>
+          <h2 style="font-size:1.35rem;font-weight:700;color:#0369a1;margin-bottom:10px;">Campus &amp; Explore Programs</h2>
           <p style="font-size:0.95rem;color:#475569;line-height:1.6;">
             <strong>Location:</strong> #1257, Urban Estate, Near HUDA Ground, Jind-126102 (Haryana)<br/>
             <strong>Helpline:</strong> 99920-17067 | Landline: 01681-247700<br/>
             <strong>Email:</strong> instituteapexjind@gmail.com
+          </p>
+          <p style="font-size:0.95rem;color:#334155;margin-top:12px;">
+            Explore our <a href="/courses" style="color:#0284c7;font-weight:600;">NEET, IIT-JEE &amp; Foundation Courses</a>, check <a href="/results" style="color:#0284c7;font-weight:600;">Verified Student Results &amp; Alumni</a>, or read our <a href="/best-neet-coaching-in-jind" style="color:#0284c7;font-weight:600;">NEET Coaching Guide in Jind</a>.
           </p>
         </div>
       </section>
@@ -345,6 +348,9 @@ const routes = [
             <li><strong>Rank 16 to 30:</strong> Up to 40% Tuition Fee Concession</li>
             <li><strong>Board Distinction Waiver:</strong> Direct fee concessions for students scoring 90%+ in Class 10/12 board exams</li>
           </ul>
+          <p style="font-size:0.95rem;color:#334155;margin-top:16px;">
+            Applicable across <a href="/courses/c1" style="color:#0284c7;font-weight:600;">NEET Integrated Batches</a>, <a href="/courses/c2" style="color:#0284c7;font-weight:600;">IIT-JEE Coaching</a>, and <a href="/courses/c3" style="color:#0284c7;font-weight:600;">Class 9–10 Foundation</a>. Visit our <a href="/contact" style="color:#0284c7;font-weight:600;">Jind Campus</a> or call <strong>99920-17067</strong> to register.
+          </p>
         </div>
       </section>
     `,
@@ -619,6 +625,11 @@ if (resultsRoute) {
       </p>
       ${resultsListHtml}
       ${alumniListHtml}
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-top:20px;">
+        <p style="font-size:0.95rem;color:#334155;margin:0;line-height:1.6;">
+          Explore our <a href="/courses/c1" style="color:#0284c7;font-weight:600;">NEET Integrated Program</a>, <a href="/courses/c2" style="color:#0284c7;font-weight:600;">IIT-JEE Coaching</a>, <a href="/best-neet-coaching-in-jind" style="color:#0284c7;font-weight:600;">Best NEET Coaching in Jind Guide</a>, or apply for <a href="/scholarships" style="color:#0284c7;font-weight:600;">ASAT Scholarships (Up to 90% Fee Waiver)</a>.
+        </p>
+      </div>
     </section>
   `;
 

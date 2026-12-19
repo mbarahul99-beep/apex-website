@@ -1055,10 +1055,10 @@ function StudentLayout({ children, settings, navigate, currentPath, openEnquiry 
               <span className="footer-col-title">Coaching Programs</span>
               <ul className="footer-links-list">
                 <li className="footer-link-item"><a href="/best-neet-coaching-in-jind" onClick={(e) => { e.preventDefault(); navigate('/best-neet-coaching-in-jind'); }}>Best NEET coaching in Jind</a></li>
-                <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>NEET medical prep</a></li>
-                <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>IIT-JEE prep tuition</a></li>
-                <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>Olympiads foundations</a></li>
-                <li className="footer-link-item"><a href="/courses" onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>Class 9th &amp; 10th tuitions</a></li>
+                <li className="footer-link-item"><a href="/courses/c1" onClick={(e) => { e.preventDefault(); navigate('/courses/c1'); }}>NEET medical prep</a></li>
+                <li className="footer-link-item"><a href="/courses/c2" onClick={(e) => { e.preventDefault(); navigate('/courses/c2'); }}>IIT-JEE prep tuition</a></li>
+                <li className="footer-link-item"><a href="/courses/c3" onClick={(e) => { e.preventDefault(); navigate('/courses/c3'); }}>Olympiads foundations</a></li>
+                <li className="footer-link-item"><a href="/courses/c3" onClick={(e) => { e.preventDefault(); navigate('/courses/c3'); }}>Class 9th &amp; 10th tuitions</a></li>
               </ul>
             </div>
 
@@ -1443,7 +1443,7 @@ function HomeView({ settings, navigate, openEnquiry, setVideoModalUrl, setSelect
                   <div className="course-banner">
                     <img src={course.image} alt={`${course.title} - Best Coaching in Jind | Institute APEX`} loading="lazy" decoding="async" />
                     <div className="course-banner-overlay">
-                      <button className="course-detail-btn" onClick={() => navigate(`/courses/${course.id}`)}>View details</button>
+                      <a href={`/courses/${course.id}`} className="course-detail-btn" style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate(`/courses/${course.id}`); }}>View details</a>
                     </div>
                   </div>
                 )}
@@ -1459,7 +1459,11 @@ function HomeView({ settings, navigate, openEnquiry, setVideoModalUrl, setSelect
                     )}
                   </div>
                   
-                  <h3 className="course-title" style={{ cursor: 'pointer' }} onClick={() => navigate(`/courses/${course.id}`)}>{course.title}</h3>
+                  <h3 className="course-title">
+                    <a href={`/courses/${course.id}`} style={{ color: 'inherit', textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate(`/courses/${course.id}`); }}>
+                      {course.title}
+                    </a>
+                  </h3>
                   
                   <div className="course-meta-list">
                     {course.showSchedule !== false && course.schedule && (
@@ -1485,7 +1489,7 @@ function HomeView({ settings, navigate, openEnquiry, setVideoModalUrl, setSelect
                   <hr className="course-divider" />
 
                   <div className="course-footer" style={{ display: 'flex', gap: '8px', width: '100%', marginTop: '10px' }}>
-                    <button className="enrol-btn secondary" style={{ flex: 1, padding: '10px', fontSize: '0.8rem', backgroundColor: '#e2e8f0', color: 'var(--navy-dark)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', fontWeight: 600, textAlign: 'center' }} onClick={() => navigate(`/courses/${course.id}`)}>View Details</button>
+                    <a href={`/courses/${course.id}`} className="enrol-btn secondary" style={{ flex: 1, padding: '10px', fontSize: '0.8rem', backgroundColor: '#e2e8f0', color: 'var(--navy-dark)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', fontWeight: 600, textAlign: 'center', textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate(`/courses/${course.id}`); }}>View Details</a>
                     <button className="enrol-btn" style={{ flex: 1, padding: '10px', fontSize: '0.8rem', textAlign: 'center' }} onClick={() => openEnquiry(course)}>Enrol now</button>
                   </div>
                 </div>
@@ -1986,7 +1990,7 @@ function CoursesListView({ navigate, openEnquiry, setSelectedCourseDetails }) {
               <div className="course-banner">
                 <img src={course.image} alt={`${course.title} - Best Coaching in Jind | Institute APEX`} />
                 <div className="course-banner-overlay">
-                  <button className="course-detail-btn" onClick={() => navigate(`/courses/${course.id}`)}>View Curriculum</button>
+                  <a href={`/courses/${course.id}`} className="course-detail-btn" style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate(`/courses/${course.id}`); }}>View Curriculum</a>
                 </div>
               </div>
             )}
@@ -2002,7 +2006,11 @@ function CoursesListView({ navigate, openEnquiry, setSelectedCourseDetails }) {
                 )}
               </div>
               
-              <h3 className="course-title" style={{ cursor: 'pointer' }} onClick={() => navigate(`/courses/${course.id}`)}>{course.title}</h3>
+              <h3 className="course-title">
+                <a href={`/courses/${course.id}`} style={{ color: 'inherit', textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate(`/courses/${course.id}`); }}>
+                  {course.title}
+                </a>
+              </h3>
               
               {course.showDetails !== false && course.details && (
                 <p style={{ fontSize: '0.85rem', color: 'var(--light-gray)', marginBottom: '16px', lineHeight: 1.45 }}>
@@ -2034,7 +2042,7 @@ function CoursesListView({ navigate, openEnquiry, setSelectedCourseDetails }) {
               <hr className="course-divider" />
 
               <div className="course-footer" style={{ display: 'flex', gap: '8px', width: '100%', marginTop: '10px' }}>
-                <button className="enrol-btn secondary" style={{ flex: 1, padding: '10px', fontSize: '0.8rem', backgroundColor: '#e2e8f0', color: 'var(--navy-dark)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', fontWeight: 600, textAlign: 'center' }} onClick={() => navigate(`/courses/${course.id}`)}>View Details</button>
+                <a href={`/courses/${course.id}`} className="enrol-btn secondary" style={{ flex: 1, padding: '10px', fontSize: '0.8rem', backgroundColor: '#e2e8f0', color: 'var(--navy-dark)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', fontWeight: 600, textAlign: 'center', textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate(`/courses/${course.id}`); }}>View Details</a>
                 <button className="enrol-btn" style={{ flex: 1, padding: '10px', fontSize: '0.8rem', textAlign: 'center' }} onClick={() => openEnquiry(course)}>Enrol now</button>
               </div>
             </div>
@@ -2704,15 +2712,15 @@ function AboutUsView({ settings, navigate, openEnquiry }) {
             {about.ctaDesc}
           </p>
           <div className="about-cta-actions">
-            <button className="about-cta-btn-primary" onClick={() => navigate('/contact')}>
-              Contact Us & Admission Form
-            </button>
-            <button className="about-cta-btn-secondary" onClick={() => openEnquiry ? openEnquiry() : navigate('/contact')}>
-              Request Call Back
-            </button>
-            <button className="about-cta-btn-secondary" onClick={() => navigate('/courses')}>
+            <a href="/contact" className="about-cta-btn-primary" style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate('/contact'); }}>
+              Contact Us &amp; Admission Form
+            </a>
+            <a href="/courses" className="about-cta-btn-secondary" style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate('/courses'); }}>
               Explore All Courses
-            </button>
+            </a>
+            <a href="/results" className="about-cta-btn-secondary" style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); navigate('/results'); }}>
+              View Verified Results
+            </a>
           </div>
         </div>
       </div>
