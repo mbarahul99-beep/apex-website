@@ -72,29 +72,156 @@ function wrapTextLines(ctx, text, maxWidth) {
   return lines;
 }
 
+function drawSlantedRibbon(ctx, x, y, w, h, slant, fillStyle, alignRight = false) {
+  ctx.save();
+  ctx.fillStyle = fillStyle;
+  ctx.beginPath();
+  if (alignRight) {
+    ctx.moveTo(x + slant, y);
+    ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+  } else {
+    ctx.moveTo(x + slant, y);
+    ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w - slant, y + h);
+    ctx.lineTo(x, y + h);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFooterIcons(ctx, iconType, cx, cy, size, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const r = size / 2;
+  if (iconType === 'pin') {
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.18, r * 0.56, Math.PI, 0, false);
+    ctx.lineTo(cx, cy + r * 0.85);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.18, r * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (iconType === 'phone') {
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.55, cy - r * 0.55);
+    ctx.quadraticCurveTo(cx - r * 0.7, cy + r * 0.2, cx + r * 0.55, cy + r * 0.55);
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.45, cy - r * 0.45, r * 0.18, 0, Math.PI * 2);
+    ctx.arc(cx + r * 0.45, cy + r * 0.45, r * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (iconType === 'globe') {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r * 0.34, r * 0.72, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.72, cy);
+    ctx.lineTo(cx + r * 0.72, cy);
+    ctx.stroke();
+  } else if (iconType === 'college') {
+    // Classic institution/college building icon
+    const w = size * 0.9;
+    const h = size * 0.8;
+    const left = cx - w / 2;
+    const top = cy - h / 2;
+    // Roof triangle
+    ctx.beginPath();
+    ctx.moveTo(cx, top + h * 0.08);
+    ctx.lineTo(left + w * 0.12, top + h * 0.42);
+    ctx.lineTo(left + w * 0.88, top + h * 0.42);
+    ctx.closePath();
+    ctx.stroke();
+    // Base & pillars
+    ctx.strokeRect(left + w * 0.18, top + h * 0.42, w * 0.64, h * 0.46);
+    ctx.beginPath();
+    ctx.moveTo(left + w * 0.38, top + h * 0.42);
+    ctx.lineTo(left + w * 0.38, top + h * 0.88);
+    ctx.moveTo(left + w * 0.62, top + h * 0.42);
+    ctx.lineTo(left + w * 0.62, top + h * 0.88);
+    ctx.moveTo(left + w * 0.08, top + h * 0.88);
+    ctx.lineTo(left + w * 0.92, top + h * 0.88);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBlueWaveCanvas(ctx, W, H) {
+  // Soft bright sky-white gradient
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#ffffff');
+  bg.addColorStop(0.55, '#f2f8ff');
+  bg.addColorStop(1, '#dbeafe');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Top-right soft layered blue wave sweep
+  ctx.save();
+  ctx.fillStyle = 'rgba(147, 197, 253, 0.32)';
+  ctx.beginPath();
+  ctx.moveTo(W * 0.48, 0);
+  ctx.bezierCurveTo(W * 0.68, H * 0.12, W * 0.84, H * 0.22, W, H * 0.34);
+  ctx.lineTo(W, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+  ctx.beginPath();
+  ctx.moveTo(W * 0.62, 0);
+  ctx.bezierCurveTo(W * 0.78, H * 0.1, W * 0.9, H * 0.16, W, H * 0.22);
+  ctx.lineTo(W, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Bottom-left layered deep-to-sky blue wave ribbons
+  ctx.fillStyle = '#bae6fd';
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.68);
+  ctx.bezierCurveTo(W * 0.16, H * 0.78, W * 0.32, H * 0.86, W * 0.56, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.74);
+  ctx.bezierCurveTo(W * 0.14, H * 0.83, W * 0.28, H * 0.9, W * 0.48, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#003057';
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.81);
+  ctx.bezierCurveTo(W * 0.12, H * 0.88, W * 0.22, H * 0.93, W * 0.38, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawHeaderAndFooter(ctx, W, H, logoImg, rightTag, darkHeader = false) {
   const isVertical = H > W;
-  const headerH = isVertical ? 148 : 108;
+  const headerH = isVertical ? 148 : 112;
 
-  // Clean white header (matches website) or deep navy
-  ctx.fillStyle = darkHeader ? BRAND.navyDark : BRAND.white;
-  ctx.fillRect(0, 0, W, headerH);
-
-  // Subtle magenta + navy accent bar under header
-  const barGrad = ctx.createLinearGradient(0, 0, W, 0);
-  barGrad.addColorStop(0, BRAND.magenta);
-  barGrad.addColorStop(0.55, BRAND.navy);
-  barGrad.addColorStop(1, BRAND.blue);
-  ctx.fillStyle = barGrad;
-  ctx.fillRect(0, headerH, W, 6);
-
-  // Logo on left (no clunky floating white box when header is white)
-  const logoX = isVertical ? 48 : 56;
-  const logoMaxW = isVertical ? 410 : 340;
-  const logoMaxH = isVertical ? 88 : 70;
+  // Real Institute APEX Logo top-left directly on clean canvas
+  const logoX = isVertical ? 44 : 52;
+  const logoMaxW = isVertical ? 440 : 410;
+  const logoMaxH = isVertical ? 96 : 78;
   if (darkHeader) {
     ctx.fillStyle = BRAND.white;
-    drawRoundedRect(ctx, logoX, (headerH - logoMaxH - 14) / 2, logoMaxW + 24, logoMaxH + 14, 14);
+    drawRoundedRect(ctx, logoX, (headerH - logoMaxH - 12) / 2, logoMaxW + 24, logoMaxH + 12, 14);
     ctx.fill();
   }
   if (logoImg && logoImg.naturalWidth) {
@@ -104,54 +231,87 @@ function drawHeaderAndFooter(ctx, W, H, logoImg, rightTag, darkHeader = false) {
     ctx.drawImage(
       logoImg,
       darkHeader ? logoX + 12 : logoX,
-      (headerH - dh) / 2,
+      (headerH - dh) / 2 + 6,
       dw,
       dh
     );
   } else {
     ctx.fillStyle = BRAND.navyDark;
-    ctx.font = `800 ${isVertical ? 38 : 30}px Outfit, Inter, sans-serif`;
+    ctx.font = `800 ${isVertical ? 38 : 32}px Outfit, Inter, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('INSTITUTE APEX', logoX, headerH / 2);
+    ctx.fillText('Institute APEX', logoX, headerH / 2 + 6);
   }
 
-  // Right badge (clean, single, high-contrast)
+  // Top-right Slanted Navy Ribbon (flush to right edge)
   if (rightTag) {
-    ctx.font = `800 ${isVertical ? 24 : 20}px "Plus Jakarta Sans", Inter, sans-serif`;
-    const tagW = Math.min(isVertical ? 420 : 380, ctx.measureText(rightTag).width + 48);
-    const tagH = isVertical ? 54 : 46;
-    const tagX = W - (isVertical ? 48 : 56) - tagW;
-    const tagY = (headerH - tagH) / 2;
-    ctx.fillStyle = darkHeader ? 'rgba(255,255,255,0.14)' : BRAND.bgSoft;
-    drawRoundedRect(ctx, tagX, tagY, tagW, tagH, tagH / 2);
-    ctx.fill();
-    ctx.strokeStyle = darkHeader ? 'rgba(255,255,255,0.28)' : '#cbd5e1';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = darkHeader ? BRAND.white : BRAND.navy;
+    ctx.font = `800 ${isVertical ? 28 : 26}px "Plus Jakarta Sans", Inter, sans-serif`;
+    const ribbonW = Math.min(isVertical ? 420 : 420, Math.max(250, ctx.measureText(rightTag).width + 90));
+    const ribbonH = isVertical ? 66 : 58;
+    const ribbonY = isVertical ? 40 : 28;
+    drawSlantedRibbon(ctx, W - ribbonW, ribbonY, ribbonW, ribbonH, 24, BRAND.navy, true);
+    ctx.fillStyle = BRAND.white;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(rightTag, tagX + tagW / 2, tagY + tagH / 2 + 1);
+    ctx.fillText(rightTag, W - ribbonW / 2 + 8, ribbonY + ribbonH / 2 + 1);
   }
 
-  // Bottom Footer Bar
-  const footerH = isVertical ? 112 : 76;
+  // Bottom Dark Navy Footer Bar with crisp icons + vertical dividers
+  const footerH = isVertical ? 116 : 74;
   const footerY = H - footerH;
-  ctx.fillStyle = BRAND.navyDark;
+  ctx.fillStyle = BRAND.navy;
   ctx.fillRect(0, footerY, W, footerH);
+
   ctx.fillStyle = BRAND.white;
-  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+
   if (isVertical) {
-    ctx.font = '700 26px Inter, sans-serif';
-    ctx.fillText('#1257, Urban Estate, Near HUDA Ground, Jind', W / 2, footerY + 38);
-    ctx.fillStyle = '#93c5fd';
+    ctx.font = '600 26px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    drawFooterIcons(ctx, 'pin', 125, footerY + 38, 24, '#ffffff');
+    ctx.fillText('#1257, Urban Estate, Near HUDA Ground, Jind', W / 2 + 16, footerY + 38);
+
     ctx.font = '700 25px Inter, sans-serif';
-    ctx.fillText('Call: 99920-17067   •   instituteapex.in', W / 2, footerY + 78);
+    drawFooterIcons(ctx, 'phone', 200, footerY + 80, 22, '#93c5fd');
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillText('Call: 99920-17067   |', 370, footerY + 80);
+    drawFooterIcons(ctx, 'globe', 575, footerY + 80, 22, '#93c5fd');
+    ctx.fillText('instituteapex.in', 715, footerY + 80);
   } else {
-    ctx.font = '700 23px Inter, sans-serif';
-    ctx.fillText('#1257, Urban Estate, Near HUDA Ground, Jind   •   Call: 99920-17067   •   instituteapex.in', W / 2, footerY + footerH / 2);
+    const cy = footerY + footerH / 2;
+    ctx.font = '600 23px Inter, sans-serif';
+    ctx.textAlign = 'left';
+
+    const t1 = '#1257, Urban Estate, Near HUDA Ground, Jind';
+    const t2 = 'Call: 99920-17067';
+    const t3 = 'instituteapex.in';
+    const w1 = ctx.measureText(t1).width;
+    const w2 = ctx.measureText(t2).width;
+    const w3 = ctx.measureText(t3).width;
+    const totalW = (34 + w1) + 76 + (32 + w2) + 76 + (32 + w3);
+    let sx = (W - totalW) / 2;
+
+    drawFooterIcons(ctx, 'pin', sx + 12, cy, 24, '#ffffff');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(t1, sx + 34, cy);
+    sx += 34 + w1 + 38;
+
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(sx, cy - 15, 2, 30);
+    sx += 38;
+
+    drawFooterIcons(ctx, 'phone', sx + 12, cy, 22, '#ffffff');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(t2, sx + 32, cy);
+    sx += 32 + w2 + 38;
+
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(sx, cy - 15, 2, 30);
+    sx += 38;
+
+    drawFooterIcons(ctx, 'globe', sx + 12, cy, 22, '#ffffff');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(t3, sx + 32, cy);
   }
 
   return { headerH: headerH + 6, footerY };
@@ -161,7 +321,6 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
   const isVertical = H > W;
 
   if (slide.type === 'intro' || slide.type === 'outro') {
-    // Editorial Deep Navy Poster Layout (zero empty white box)
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
     bgGrad.addColorStop(0, '#07172b');
     bgGrad.addColorStop(0.55, '#003057');
@@ -169,23 +328,14 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle geometric accent lines
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.lineWidth = 2;
-    for (let x = 0; x < W; x += 120) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, H);
-      ctx.stroke();
-    }
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.20)';
+    ctx.beginPath();
+    ctx.arc(W * 0.88, H * 0.24, W * 0.28, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = 'rgba(216, 27, 96, 0.14)';
     ctx.beginPath();
-    ctx.arc(W * 0.9, H * 0.25, W * 0.28, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(0, 112, 186, 0.18)';
-    ctx.beginPath();
-    ctx.arc(W * 0.1, H * 0.78, W * 0.25, 0, Math.PI * 2);
+    ctx.arc(W * 0.12, H * 0.78, W * 0.24, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -201,36 +351,28 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
     const cx = W / 2;
 
     if (slide.type === 'intro') {
-      // Kicker tag
       const kicker = 'PROVEN SELECTIONS FROM JIND';
       ctx.font = `800 ${isVertical ? 26 : 22}px "Plus Jakarta Sans", Inter, sans-serif`;
-      const kw = ctx.measureText(kicker).width + 56;
+      const kw = ctx.measureText(kicker).width + 64;
       const kh = isVertical ? 54 : 46;
-      ctx.fillStyle = BRAND.magenta;
-      drawRoundedRect(ctx, cx - kw / 2, midY - (isVertical ? 380 : 210), kw, kh, kh / 2);
-      ctx.fill();
+      drawSlantedRibbon(ctx, cx - kw / 2, midY - (isVertical ? 380 : 205), kw, kh, 18, '#0284c7', false);
       ctx.fillStyle = BRAND.white;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(kicker, cx, midY - (isVertical ? 380 : 210) + kh / 2 + 1);
+      ctx.fillText(kicker, cx, midY - (isVertical ? 380 : 205) + kh / 2 + 1);
 
-      // Oversized Hero Headline
       ctx.fillStyle = BRAND.white;
       ctx.font = `800 ${isVertical ? 86 : 68}px Outfit, Inter, sans-serif`;
       const hLines = wrapTextLines(ctx, slide.title, maxW);
       const lineH = isVertical ? 104 : 82;
-      const hStartY = midY - (isVertical ? 240 : 120);
-      hLines.slice(0, 3).forEach((ln, idx) => {
-        ctx.fillText(ln, cx, hStartY + idx * lineH);
-      });
+      const hStartY = midY - (isVertical ? 235 : 115);
+      hLines.slice(0, 3).forEach((ln, idx) => ctx.fillText(ln, cx, hStartY + idx * lineH));
 
-      // Gold accent rule
       const ruleY = hStartY + Math.min(3, hLines.length) * lineH + (isVertical ? 24 : 16);
       ctx.fillStyle = BRAND.gold;
       drawRoundedRect(ctx, cx - 70, ruleY, 140, 6, 3);
       ctx.fill();
 
-      // Subtitle
       ctx.fillStyle = '#cbd5e1';
       ctx.font = `600 ${isVertical ? 38 : 30}px Inter, sans-serif`;
       const sLines = wrapTextLines(ctx, slide.subtitle, maxW - 40);
@@ -238,7 +380,6 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
         ctx.fillText(ln, cx, ruleY + (isVertical ? 58 : 42) + idx * (isVertical ? 50 : 40));
       });
 
-      // Bottom 3 stat pills
       const stats = ['NEET (UG)', 'IIT-JEE', '9th–12th CBSE & ICSE'];
       const pillGap = isVertical ? 18 : 24;
       const pillH = isVertical ? 64 : 52;
@@ -261,29 +402,23 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
         px += pillWidths[i] + pillGap;
       });
     } else {
-      // Outro CTA Layout
       ctx.fillStyle = BRAND.white;
       ctx.font = `800 ${isVertical ? 76 : 62}px Outfit, Inter, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const hLines = wrapTextLines(ctx, slide.title, maxW);
       const lineH = isVertical ? 94 : 76;
-      const hStartY = midY - (isVertical ? 250 : 140);
-      hLines.slice(0, 3).forEach((ln, idx) => {
-        ctx.fillText(ln, cx, hStartY + idx * lineH);
-      });
+      const hStartY = midY - (isVertical ? 240 : 135);
+      hLines.slice(0, 3).forEach((ln, idx) => ctx.fillText(ln, cx, hStartY + idx * lineH));
 
       const subY = hStartY + Math.min(3, hLines.length) * lineH + 22;
       ctx.fillStyle = '#93c5fd';
       ctx.font = `600 ${isVertical ? 36 : 28}px Inter, sans-serif`;
       const sLines = wrapTextLines(ctx, slide.subtitle, maxW);
-      sLines.slice(0, 2).forEach((ln, idx) => {
-        ctx.fillText(ln, cx, subY + idx * 46);
-      });
+      sLines.slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, cx, subY + idx * 46));
 
-      // Clean white contact card
       const boxW = isVertical ? maxW : 920;
-      const boxH = isVertical ? 280 : 170;
+      const boxH = isVertical ? 260 : 165;
       const boxX = cx - boxW / 2;
       const boxY = subY + Math.min(2, sLines.length) * 46 + (isVertical ? 54 : 32);
       ctx.fillStyle = BRAND.white;
@@ -292,222 +427,193 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
 
       ctx.fillStyle = BRAND.navyDark;
       ctx.font = `800 ${isVertical ? 40 : 34}px Outfit, Inter, sans-serif`;
-      ctx.fillText('Call: 99920-17067', cx, boxY + (isVertical ? 74 : 52));
+      ctx.fillText('Call: 99920-17067', cx, boxY + (isVertical ? 72 : 50));
       ctx.fillStyle = BRAND.blue;
       ctx.font = `700 ${isVertical ? 30 : 25}px Inter, sans-serif`;
-      ctx.fillText('#1257, Urban Estate, Near HUDA Ground, Jind', cx, boxY + (isVertical ? 148 : 98));
+      ctx.fillText('#1257, Urban Estate, Near HUDA Ground, Jind', cx, boxY + (isVertical ? 142 : 96));
       ctx.fillStyle = BRAND.magenta;
       ctx.font = `800 ${isVertical ? 28 : 23}px "Plus Jakarta Sans", Inter, sans-serif`;
-      ctx.fillText('instituteapex.in', cx, boxY + (isVertical ? 214 : 138));
+      ctx.fillText('instituteapex.in', cx, boxY + (isVertical ? 204 : 136));
     }
     return;
   }
 
-  // STUDENT SLIDE — Crisp Editorial White & Navy Layout (Zero Double-Boxing)
-  ctx.fillStyle = BRAND.bgSoft;
-  ctx.fillRect(0, 0, W, H);
-
+  // STUDENT SLIDE — Exact Reference Graphic Design (Wave BG + White Framed Portrait + Slanted Light-Blue Tag + Dark Navy College Pill)
+  drawBlueWaveCanvas(ctx, W, H);
   const { headerH, footerY } = drawHeaderAndFooter(
     ctx, W, H, logoImg, slide.examBadge || 'APEX SELECTION', false
   );
 
-  const sidePad = isVertical ? 54 : 76;
-  const topPad = isVertical ? 38 : 30;
-  const botPad = isVertical ? 38 : 30;
-  const cardX = sidePad;
-  const cardY = headerH + topPad;
-  const cardW = W - sidePad * 2;
-  const cardH = footerY - cardY - botPad;
-
-  // Clean elevated white card
-  ctx.save();
-  ctx.shadowColor = 'rgba(8, 28, 52, 0.10)';
-  ctx.shadowBlur = 36;
-  ctx.shadowOffsetY = 14;
-  ctx.fillStyle = BRAND.white;
-  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 28);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.strokeStyle = BRAND.border;
-  ctx.lineWidth = 2;
-  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 28);
-  ctx.stroke();
+  // Determine non-duplicate ribbon text & college pill text
+  const ribbonTag = (slide.headline && slide.headline !== slide.subline && !slide.subline)
+    ? (slide.examBadge || 'APEX SELECTION')
+    : (slide.headline || slide.examBadge || 'APEX SELECTION');
+  const collegePillText = slide.subline || slide.headline || 'Institute APEX Jind';
 
   if (isVertical) {
-    // 9:16 Vertical: Tall seamless portrait stage + clean anchored info dock below
-    const photoH = Math.round(cardH * 0.65);
-    const photoX = cardX + 28;
-    const photoY = cardY + 28;
-    const photoW = cardW - 56;
+    // 9:16 Vertical Layout matching exact reference aesthetic
+    const pW = 680;
+    const pH = 880;
+    const pX = (W - pW) / 2;
+    const pY = headerH + 34;
 
-    // Seamless white stage (no ugly grey box around white-bg portraits)
     ctx.save();
-    drawRoundedRect(ctx, photoX, photoY, photoW, photoH, 20);
-    ctx.clip();
-    ctx.fillStyle = BRAND.white;
-    ctx.fillRect(photoX, photoY, photoW, photoH);
+    ctx.shadowColor = 'rgba(15, 41, 66, 0.18)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = '#f8fafc';
+    drawRoundedRect(ctx, pX, pY, pW, pH, 30);
+    ctx.fill();
+    ctx.restore();
 
+    ctx.save();
+    drawRoundedRect(ctx, pX, pY, pW, pH, 30);
+    ctx.clip();
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(pX, pY, pW, pH);
     if (studentImg && studentImg.naturalWidth) {
-      const sc = Math.min(photoW / studentImg.naturalWidth, photoH / studentImg.naturalHeight) * zoomFactor;
+      const sc = Math.min(pW / studentImg.naturalWidth, pH / studentImg.naturalHeight) * zoomFactor;
       const dw = studentImg.naturalWidth * sc;
       const dh = studentImg.naturalHeight * sc;
-      ctx.drawImage(studentImg, photoX + (photoW - dw) / 2, photoY + (photoH - dh) / 2, dw, dh);
+      ctx.drawImage(studentImg, pX + (pW - dw) / 2, pY + (pH - dh) / 2, dw, dh);
     }
     ctx.restore();
 
-    // Subtle hairline separator between photo & typography
-    const sepY = photoY + photoH + 14;
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cardX + 48, sepY);
-    ctx.lineTo(cardX + cardW - 48, sepY);
+    // Crisp white outer border around portrait
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 10;
+    drawRoundedRect(ctx, pX, pY, pW, pH, 30);
     ctx.stroke();
 
-    // Typography block centered vertically in remaining card space
-    const infoTop = sepY + 18;
-    const infoBot = cardY + cardH - 28;
-    const infoMidY = (infoTop + infoBot) / 2;
+    // Typography block below portrait
+    const infoTop = pY + pH + 46;
+    const infoMid = (infoTop + footerY - 28) / 2;
     const cx = W / 2;
 
-    ctx.fillStyle = BRAND.navyDark;
-    ctx.font = '800 66px Outfit, Inter, sans-serif';
+    ctx.font = '800 76px Outfit, Inter, sans-serif';
+    const nLines = wrapTextLines(ctx, slide.name, W - 120).slice(0, 2);
+    const totalH = nLines.length * 86 + 24 + 66 + 34 + 86;
+    let curY = Math.max(infoTop, infoMid - totalH / 2);
+
+    ctx.fillStyle = '#081c34';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    const nameLines = wrapTextLines(ctx, slide.name, photoW - 20);
-    const nameCount = Math.min(2, nameLines.length);
+    nLines.forEach((ln, i) => ctx.fillText(ln, cx, curY + i * 86));
+    curY += nLines.length * 86 + 20;
 
-    ctx.font = '600 36px Inter, sans-serif';
-    const achLines = wrapTextLines(ctx, slide.headline, photoW - 20);
-    const achCount = Math.min(2, achLines.length);
+    // Slanted light-blue parallelogram tag
+    ctx.font = '800 36px "Plus Jakarta Sans", Inter, sans-serif';
+    const rW = Math.min(W - 140, Math.max(300, ctx.measureText(ribbonTag).width + 96));
+    const rH = 64;
+    drawSlantedRibbon(ctx, cx - rW / 2, curY, rW, rH, 20, '#bae6fd', false);
+    ctx.fillStyle = '#003057';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ribbonTag, cx, curY + rH / 2 + 1);
+    curY += rH + 34;
 
-    const hasSubline = Boolean(slide.subline);
-    const totalBlockH = nameCount * 74 + 18 + achCount * 48 + (hasSubline ? 84 : 0);
-    let curY = Math.max(infoTop + 8, infoMidY - totalBlockH / 2);
-
-    // Name
-    ctx.fillStyle = BRAND.navyDark;
-    ctx.font = '800 66px Outfit, Inter, sans-serif';
-    nameLines.slice(0, 2).forEach((ln, i) => {
-      ctx.fillText(ln, cx, curY + i * 74);
-    });
-    curY += nameCount * 74 + 6;
-
-    // Small magenta accent bar
-    ctx.fillStyle = BRAND.magenta;
-    drawRoundedRect(ctx, cx - 44, curY, 88, 5, 2.5);
+    // Dark navy pill with building icon + divider + text
+    ctx.font = '700 34px Inter, sans-serif';
+    const pillTextW = ctx.measureText(collegePillText).width;
+    const pillW = Math.min(W - 100, pillTextW + 148);
+    const pillH = 84;
+    const pillX = cx - pillW / 2;
+    ctx.fillStyle = '#003057';
+    drawRoundedRect(ctx, pillX, curY, pillW, pillH, 42);
     ctx.fill();
-    curY += 20;
 
-    // College / Achievement (no duplicate exam year if same)
-    ctx.fillStyle = BRAND.blue;
-    ctx.font = '700 36px Inter, sans-serif';
-    achLines.slice(0, 2).forEach((ln, i) => {
-      ctx.fillText(ln, cx, curY + i * 48);
-    });
-    curY += achCount * 48 + 24;
+    drawFooterIcons(ctx, 'college', pillX + 46, curY + pillH / 2, 34, '#ffffff');
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fillRect(pillX + 78, curY + 20, 2, pillH - 40);
 
-    // Marks / Role Pill
-    if (hasSubline) {
-      ctx.font = '800 32px "Plus Jakarta Sans", Inter, sans-serif';
-      const subW = Math.min(photoW - 40, ctx.measureText(slide.subline).width + 72);
-      const subH = 64;
-      ctx.fillStyle = BRAND.navy;
-      drawRoundedRect(ctx, cx - subW / 2, curY, subW, subH, subH / 2);
-      ctx.fill();
-      ctx.fillStyle = BRAND.white;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(slide.subline, cx, curY + subH / 2 + 1);
-    }
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(collegePillText, pillX + 98, curY + pillH / 2 + 1);
   } else {
-    // 16:9 Widescreen: Seamless portrait on left, crisp editorial typography on right
-    const photoX = cardX + 36;
-    const photoY = cardY + 36;
-    const photoW = Math.round(cardW * 0.41);
-    const photoH = cardH - 72;
+    // 16:9 Widescreen Layout — Exact Match to Reference Image
+    const pX = 185;
+    const pY = headerH + 36;
+    const pW = 610;
+    const pH = footerY - pY - 46;
 
     ctx.save();
-    drawRoundedRect(ctx, photoX, photoY, photoW, photoH, 20);
+    ctx.shadowColor = 'rgba(15, 41, 66, 0.18)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = '#f8fafc';
+    drawRoundedRect(ctx, pX, pY, pW, pH, 28);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    drawRoundedRect(ctx, pX, pY, pW, pH, 28);
     ctx.clip();
-    ctx.fillStyle = BRAND.white;
-    ctx.fillRect(photoX, photoY, photoW, photoH);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(pX, pY, pW, pH);
     if (studentImg && studentImg.naturalWidth) {
-      const sc = Math.min(photoW / studentImg.naturalWidth, photoH / studentImg.naturalHeight) * zoomFactor;
+      const sc = Math.min(pW / studentImg.naturalWidth, pH / studentImg.naturalHeight) * zoomFactor;
       const dw = studentImg.naturalWidth * sc;
       const dh = studentImg.naturalHeight * sc;
-      ctx.drawImage(studentImg, photoX + (photoW - dw) / 2, photoY + (photoH - dh) / 2, dw, dh);
+      ctx.drawImage(studentImg, pX + (pW - dw) / 2, pY + (pH - dh) / 2, dw, dh);
     }
     ctx.restore();
 
-    // Vertical hairline divider
-    const divX = photoX + photoW + 32;
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(divX, cardY + 56);
-    ctx.lineTo(divX, cardY + cardH - 56);
+    // Crisp white border around portrait
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 10;
+    drawRoundedRect(ctx, pX, pY, pW, pH, 28);
     ctx.stroke();
 
-    const infoX = divX + 48;
-    const infoW = cardX + cardW - 44 - infoX;
-    const infoMidY = cardY + cardH / 2;
+    // Right Typography Block
+    const blockX = pX + pW + 100;
+    const maxInfoW = W - 100 - blockX;
+    const centerY = (pY + pY + pH) / 2 - 12;
 
+    ctx.font = '800 94px Outfit, Inter, sans-serif';
+    const nLines = wrapTextLines(ctx, slide.name, maxInfoW).slice(0, 2);
+    const totalBlockH = nLines.length * 102 + 24 + 66 + 38 + 86;
+    let curY = centerY - totalBlockH / 2;
+
+    // Vertical blue accent bar spanning Name + Slanted Ribbon
+    const barH = nLines.length * 102 + 24 + 66;
+    ctx.fillStyle = '#0284c7';
+    drawRoundedRect(ctx, blockX - 36, curY + 8, 5, barH - 12, 2.5);
+    ctx.fill();
+
+    // Oversized Student Name
+    ctx.fillStyle = '#081c34';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
+    nLines.forEach((ln, i) => ctx.fillText(ln, blockX, curY + i * 102));
+    curY += nLines.length * 102 + 24;
 
-    ctx.font = '800 64px Outfit, Inter, sans-serif';
-    const nLines = wrapTextLines(ctx, slide.name, infoW).slice(0, 2);
-    ctx.font = '700 36px Inter, sans-serif';
-    const aLines = wrapTextLines(ctx, slide.headline, infoW).slice(0, 3);
-    const hasSub = Boolean(slide.subline);
-
-    const blockH = 54 + nLines.length * 74 + 26 + aLines.length * 48 + (hasSub ? 88 : 0);
-    let cy = infoMidY - blockH / 2;
-
-    // Exam badge
-    ctx.font = '800 22px "Plus Jakarta Sans", Inter, sans-serif';
-    const badgeLabel = slide.examBadge || 'APEX SELECTION';
-    const bw = Math.min(infoW, ctx.measureText(badgeLabel).width + 44);
-    ctx.fillStyle = BRAND.pillBg;
-    drawRoundedRect(ctx, infoX, cy, bw, 44, 22);
-    ctx.fill();
-    ctx.fillStyle = BRAND.navy;
+    // Slanted light-blue parallelogram tag
+    ctx.font = '800 38px "Plus Jakarta Sans", Inter, sans-serif';
+    const rW = Math.min(maxInfoW, Math.max(300, ctx.measureText(ribbonTag).width + 96));
+    const rH = 66;
+    drawSlantedRibbon(ctx, blockX, curY, rW, rH, 22, '#bae6fd', false);
+    ctx.fillStyle = '#003057';
     ctx.textBaseline = 'middle';
-    ctx.fillText(badgeLabel, infoX + 22, cy + 23);
-    cy += 60;
+    ctx.fillText(ribbonTag, blockX + rW / 2, curY + rH / 2 + 1);
+    curY += rH + 40;
 
-    // Name
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = BRAND.navyDark;
-    ctx.font = '800 64px Outfit, Inter, sans-serif';
-    nLines.forEach((ln, i) => ctx.fillText(ln, infoX, cy + i * 74));
-    cy += nLines.length * 74 + 8;
-
-    // Magenta rule
-    ctx.fillStyle = BRAND.magenta;
-    drawRoundedRect(ctx, infoX, cy, 84, 5, 2.5);
-    ctx.fill();
-    cy += 22;
-
-    // Headline
-    ctx.fillStyle = BRAND.blue;
+    // Dark navy pill with college building icon + vertical divider + text
     ctx.font = '700 36px Inter, sans-serif';
-    aLines.forEach((ln, i) => ctx.fillText(ln, infoX, cy + i * 48));
-    cy += aLines.length * 48 + 26;
+    const pillTextW = ctx.measureText(collegePillText).width;
+    const pillW = Math.min(maxInfoW, pillTextW + 150);
+    const pillH = 88;
+    ctx.fillStyle = '#003057';
+    drawRoundedRect(ctx, blockX, curY, pillW, pillH, 44);
+    ctx.fill();
 
-    // Subline pill
-    if (hasSub) {
-      ctx.font = '800 28px "Plus Jakarta Sans", Inter, sans-serif';
-      const sw = Math.min(infoW, ctx.measureText(slide.subline).width + 56);
-      ctx.fillStyle = BRAND.navy;
-      drawRoundedRect(ctx, infoX, cy, sw, 58, 29);
-      ctx.fill();
-      ctx.fillStyle = BRAND.white;
-      ctx.textBaseline = 'middle';
-      ctx.fillText(slide.subline, infoX + 28, cy + 30);
-    }
+    drawFooterIcons(ctx, 'college', blockX + 48, curY + pillH / 2, 36, '#ffffff');
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fillRect(blockX + 82, curY + 22, 2, pillH - 44);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(collegePillText, blockX + 104, curY + pillH / 2 + 1);
   }
 }
 
@@ -703,24 +809,13 @@ export default function ApexStudio() {
         const s = slides[i];
         const slide = pptx.addSlide();
         const isCover = s.type === 'intro' || s.type === 'outro';
-        slide.background = { color: isCover ? '003057' : 'EEF4FA' };
+        slide.background = { color: isCover ? '003057' : 'F2F8FF' };
 
-        const headerH = isVertical ? 0.78 : 0.6;
-        slide.addShape(pptx.ShapeType.rect, {
-          x: 0, y: 0, w: SW, h: headerH,
-          fill: { color: isCover ? '081C34' : 'FFFFFF' },
-          line: { color: isCover ? '081C34' : 'FFFFFF' }
-        });
-        slide.addShape(pptx.ShapeType.rect, {
-          x: 0, y: headerH, w: SW, h: 0.04,
-          fill: { color: 'D81B60' },
-          line: { color: 'D81B60' }
-        });
-
-        const lpW = isVertical ? 2.1 : 1.8;
-        const lpH = isVertical ? 0.48 : 0.4;
-        const lpX = isVertical ? 0.25 : 0.3;
-        const lpY = (headerH - lpH) / 2;
+        const headerH = isVertical ? 0.78 : 0.62;
+        const lpW = isVertical ? 2.15 : 2.1;
+        const lpH = isVertical ? 0.48 : 0.44;
+        const lpX = isVertical ? 0.25 : 0.28;
+        const lpY = isVertical ? 0.16 : 0.14;
         if (isCover) {
           slide.addShape(pptx.ShapeType.roundRect, { x: lpX, y: lpY, w: lpW + 0.14, h: lpH + 0.08, fill: { color: 'FFFFFF' }, rectRadius: 0.08, line: { color: 'FFFFFF' } });
         }
@@ -735,27 +830,38 @@ export default function ApexStudio() {
           });
         }
 
+        // Top-right slanted navy ribbon
         const badgeText = s.type === 'intro' ? '16+ YEARS • JIND' : s.type === 'outro' ? 'ADMISSIONS OPEN' : (s.examBadge || 'APEX SELECTION');
+        const ribW = isVertical ? 2.15 : 2.15;
+        const ribH = isVertical ? 0.36 : 0.34;
+        slide.addShape(pptx.ShapeType.parallelogram, {
+          x: SW - ribW + 0.06,
+          y: isVertical ? 0.22 : 0.16,
+          w: ribW,
+          h: ribH,
+          fill: { color: '003057' },
+          line: { color: '003057' }
+        });
         slide.addText(badgeText, {
-          x: SW - (isVertical ? 2.55 : 2.9),
-          y: (headerH - 0.32) / 2,
-          w: isVertical ? 2.3 : 2.6,
-          h: 0.32,
-          fontSize: 10,
+          x: SW - ribW + 0.1,
+          y: isVertical ? 0.22 : 0.16,
+          w: ribW - 0.16,
+          h: ribH,
+          fontSize: 11,
           bold: true,
-          color: isCover ? 'FFFFFF' : '003057',
-          align: 'right',
+          color: 'FFFFFF',
+          align: 'center',
           valign: 'middle'
         });
 
         // Bottom Footer
         const footerH = isVertical ? 0.58 : 0.42;
         const footerY = SH - footerH;
-        slide.addShape(pptx.ShapeType.rect, { x: 0, y: footerY, w: SW, h: footerH, fill: { color: '081C34' }, line: { color: '081C34' } });
+        slide.addShape(pptx.ShapeType.rect, { x: 0, y: footerY, w: SW, h: footerH, fill: { color: '003057' }, line: { color: '003057' } });
         slide.addText(
           isVertical
-            ? '#1257, Urban Estate, Near HUDA Ground, Jind\nCall: 99920-17067  •  instituteapex.in'
-            : '#1257, Urban Estate, Near HUDA Ground, Jind  •  Call: 99920-17067  •  instituteapex.in',
+            ? '#1257, Urban Estate, Near HUDA Ground, Jind\nCall: 99920-17067  |  instituteapex.in'
+            : '#1257, Urban Estate, Near HUDA Ground, Jind   |   Call: 99920-17067   |   instituteapex.in',
           {
             x: 0.2, y: footerY, w: SW - 0.4, h: footerH,
             fontSize: 10, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle'
@@ -808,7 +914,7 @@ export default function ApexStudio() {
               y: footerY - (isVertical ? 1.8 : 1.2),
               w: SW - 1.3,
               h: isVertical ? 1.15 : 0.8,
-              fontSize: isVertical ? 16 : 16,
+              fontSize: 16,
               bold: true,
               color: '081C34',
               align: 'center',
@@ -816,74 +922,83 @@ export default function ApexStudio() {
             });
           }
         } else {
-          const padX = isVertical ? 0.28 : 0.4;
-          const cardY = headerH + (isVertical ? 0.24 : 0.2);
-          const cardW = SW - padX * 2;
-          const cardH = footerY - cardY - (isVertical ? 0.22 : 0.18);
-
-          slide.addShape(pptx.ShapeType.roundRect, {
-            x: padX, y: cardY, w: cardW, h: cardH,
-            fill: { color: 'FFFFFF' },
-            line: { color: 'E2E8F0', width: 1 },
-            rectRadius: 0.14
-          });
-
           const stImg = s.photo ? await getCachedImage(s.photo) : null;
           const stPng = imageToPngDataUrl(stImg, 1000);
+          const ribbonTag = (s.headline && s.headline !== s.subline && !s.subline)
+            ? (s.examBadge || 'APEX SELECTION')
+            : (s.headline || s.examBadge || 'APEX SELECTION');
+          const collegePillText = s.subline || s.headline || 'Institute APEX Jind';
 
           if (isVertical) {
-            const pX = padX + 0.18;
-            const pY = cardY + 0.18;
-            const pW = cardW - 0.36;
-            const pH = cardH * 0.63;
+            const pW = 3.55;
+            const pH = 4.6;
+            const pX = (SW - pW) / 2;
+            const pY = headerH + 0.22;
+            slide.addShape(pptx.ShapeType.roundRect, {
+              x: pX, y: pY, w: pW, h: pH,
+              fill: { color: 'F8FAFC' }, line: { color: 'FFFFFF', width: 4 }, rectRadius: 0.15
+            });
             if (stPng) {
-              slide.addImage({ data: stPng, x: pX, y: pY, w: pW, h: pH, sizing: { type: 'contain', w: pW, h: pH } });
+              slide.addImage({ data: stPng, x: pX + 0.06, y: pY + 0.06, w: pW - 0.12, h: pH - 0.12, sizing: { type: 'contain', w: pW - 0.12, h: pH - 0.12 } });
             }
-            slide.addShape(pptx.ShapeType.line, {
-              x: padX + 0.35, y: pY + pH + 0.08, w: cardW - 0.7, h: 0,
-              line: { color: 'E2E8F0', width: 1 }
+            slide.addText(s.name, {
+              x: 0.4, y: pY + pH + 0.28, w: SW - 0.8, h: 0.62,
+              fontSize: 28, bold: true, color: '081C34', align: 'center', valign: 'middle'
+            });
+            slide.addShape(pptx.ShapeType.parallelogram, {
+              x: SW / 2 - 1.3, y: pY + pH + 1.0, w: 2.6, h: 0.4,
+              fill: { color: 'BAE6FD' }, line: { color: 'BAE6FD' }
+            });
+            slide.addText(ribbonTag, {
+              x: SW / 2 - 1.3, y: pY + pH + 1.0, w: 2.6, h: 0.4,
+              fontSize: 14, bold: true, color: '003057', align: 'center', valign: 'middle'
+            });
+            slide.addShape(pptx.ShapeType.roundRect, {
+              x: 0.7, y: pY + pH + 1.62, w: SW - 1.4, h: 0.5,
+              fill: { color: '003057' }, line: { color: '003057' }, rectRadius: 0.25
+            });
+            slide.addText(collegePillText, {
+              x: 0.7, y: pY + pH + 1.62, w: SW - 1.4, h: 0.5,
+              fontSize: 14, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle'
+            });
+          } else {
+            const pX = 0.96;
+            const pY = headerH + 0.24;
+            const pW = 3.18;
+            const pH = footerY - pY - 0.28;
+            slide.addShape(pptx.ShapeType.roundRect, {
+              x: pX, y: pY, w: pW, h: pH,
+              fill: { color: 'F8FAFC' }, line: { color: 'FFFFFF', width: 4 }, rectRadius: 0.14
+            });
+            if (stPng) {
+              slide.addImage({ data: stPng, x: pX + 0.06, y: pY + 0.06, w: pW - 0.12, h: pH - 0.12, sizing: { type: 'contain', w: pW - 0.12, h: pH - 0.12 } });
+            }
+            const tX = pX + pW + 0.55;
+            const tW = SW - 0.55 - tX;
+            slide.addShape(pptx.ShapeType.rect, {
+              x: tX - 0.2, y: 1.75, w: 0.04, h: 1.35,
+              fill: { color: '0284C7' }, line: { color: '0284C7' }
             });
             slide.addText(s.name, {
-              x: pX, y: pY + pH + 0.2, w: pW, h: 0.58,
-              fontSize: 25, bold: true, color: '081C34', align: 'center', valign: 'middle'
+              x: tX, y: 1.68, w: tW, h: 0.85,
+              fontSize: 36, bold: true, color: '081C34', valign: 'middle'
             });
-            slide.addText(s.headline, {
-              x: pX, y: pY + pH + 0.82, w: pW, h: 0.72,
-              fontSize: 15, bold: true, color: '0070BA', align: 'center', valign: 'top'
+            slide.addShape(pptx.ShapeType.parallelogram, {
+              x: tX, y: 2.62, w: Math.min(tW, 2.7), h: 0.4,
+              fill: { color: 'BAE6FD' }, line: { color: 'BAE6FD' }
             });
-            if (s.subline) {
-              slide.addShape(pptx.ShapeType.roundRect, {
-                x: padX + 0.7, y: cardY + cardH - 0.64, w: cardW - 1.4, h: 0.42,
-                fill: { color: '003057' }, line: { color: '003057' }, rectRadius: 0.2
-              });
-              slide.addText(s.subline, {
-                x: padX + 0.7, y: cardY + cardH - 0.64, w: cardW - 1.4, h: 0.42,
-                fontSize: 13, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle'
-              });
-            }
-          } else {
-            const pX = padX + 0.24;
-            const pY = cardY + 0.24;
-            const pW = cardW * 0.41;
-            const pH = cardH - 0.48;
-            if (stPng) {
-              slide.addImage({ data: stPng, x: pX, y: pY, w: pW, h: pH, sizing: { type: 'contain', w: pW, h: pH } });
-            }
-            const tX = pX + pW + 0.36;
-            const tW = padX + cardW - 0.24 - tX;
-            slide.addText(s.examBadge || 'APEX SELECTION', { x: tX, y: cardY + 0.6, w: tW, h: 0.35, fontSize: 12, bold: true, color: '003057' });
-            slide.addText(s.name, { x: tX, y: cardY + 1.0, w: tW, h: 0.72, fontSize: 28, bold: true, color: '081C34' });
-            slide.addText(s.headline, { x: tX, y: cardY + 1.78, w: tW, h: 0.95, fontSize: 16, bold: true, color: '0070BA' });
-            if (s.subline) {
-              slide.addShape(pptx.ShapeType.roundRect, {
-                x: tX, y: cardY + 2.88, w: Math.min(tW, 3.6), h: 0.44,
-                fill: { color: '003057' }, line: { color: '003057' }, rectRadius: 0.2
-              });
-              slide.addText(s.subline, {
-                x: tX, y: cardY + 2.88, w: Math.min(tW, 3.6), h: 0.44,
-                fontSize: 13, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle'
-              });
-            }
+            slide.addText(ribbonTag, {
+              x: tX, y: 2.62, w: Math.min(tW, 2.7), h: 0.4,
+              fontSize: 15, bold: true, color: '003057', align: 'center', valign: 'middle'
+            });
+            slide.addShape(pptx.ShapeType.roundRect, {
+              x: tX, y: 3.25, w: Math.min(tW, 4.1), h: 0.52,
+              fill: { color: '003057' }, line: { color: '003057' }, rectRadius: 0.26
+            });
+            slide.addText(collegePillText, {
+              x: tX + 0.18, y: 3.25, w: Math.min(tW, 4.1) - 0.36, h: 0.52,
+              fontSize: 15, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle'
+            });
           }
         }
       }
