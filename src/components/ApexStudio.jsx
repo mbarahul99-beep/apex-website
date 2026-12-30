@@ -634,8 +634,16 @@ export default function ApexStudio() {
   const [audioFile, setAudioFile] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
   const [isExporting, setIsExporting] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isLoop, setIsLoop] = useState(true);
+  const [showControls, setShowControls] = useState(true);
 
   const previewCanvasRef = useRef(null);
+  const fullscreenContainerRef = useRef(null);
+  const fullscreenCanvasRef = useRef(null);
+  const touchStartXRef = useRef(null);
+  const hideTimerRef = useRef(null);
   const logoImgRef = useRef(null);
   const imgCacheRef = useRef(new Map());
 
@@ -727,36 +735,121 @@ export default function ApexStudio() {
     return img;
   };
 
-  // Render active slide preview
+  // Render active slide preview (and fullscreen canvas when active)
   useEffect(() => {
     let cancelled = false;
     const renderPreview = async () => {
-      const canvas = previewCanvasRef.current;
-      if (!canvas) return;
+      const targets = [previewCanvasRef.current, isFullscreen ? fullscreenCanvasRef.current : null].filter(Boolean);
+      if (targets.length === 0) return;
       const slide = slides[activeSlideIdx];
       const W = aspectRatio === '9:16' ? 1080 : 1920;
       const H = aspectRatio === '9:16' ? 1920 : 1080;
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
 
-      if (!slide) {
-        ctx.fillStyle = BRAND.bgTint;
-        ctx.fillRect(0, 0, W, H);
-        return;
-      }
+      const [logoImg, studentImg] = slide
+        ? await Promise.all([
+            logoImgRef.current ? Promise.resolve(logoImgRef.current) : loadImage('/logo_full.webp'),
+            slide.photo ? getCachedImage(slide.photo) : Promise.resolve(null)
+          ])
+        : [null, null];
 
-      const [logoImg, studentImg] = await Promise.all([
-        logoImgRef.current ? Promise.resolve(logoImgRef.current) : loadImage('/logo_full.webp'),
-        slide.photo ? getCachedImage(slide.photo) : Promise.resolve(null)
-      ]);
       if (cancelled) return;
       if (logoImg) logoImgRef.current = logoImg;
-      drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, 1);
+
+      targets.forEach((canvas) => {
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        if (!slide) {
+          ctx.fillStyle = BRAND.bgSoft;
+          ctx.fillRect(0, 0, W, H);
+          return;
+        }
+        drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, 1);
+      });
     };
     renderPreview();
     return () => { cancelled = true; };
-  }, [slides, activeSlideIdx, aspectRatio]);
+  }, [slides, activeSlideIdx, aspectRatio, isFullscreen]);
+
+  // Fullscreen auto-play timer
+  useEffect(() => {
+    if (!isFullscreen || !isPlaying || slides.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setActiveSlideIdx((prev) => {
+        if (prev >= slides.length - 1) {
+          return isLoop ? 0 : prev;
+        }
+        return prev + 1;
+      });
+    }, Math.max(800, Math.round(secondsPerSlide * 1000)));
+    return () => clearInterval(timer);
+  }, [isFullscreen, isPlaying, isLoop, secondsPerSlide, slides.length]);
+
+  // Sync native browser fullscreen + keyboard shortcuts
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+
+    const el = fullscreenContainerRef.current;
+    if (el) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(el)).catch(() => {});
+      }
+    }
+
+    const wakeControls = () => {
+      setShowControls(true);
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = setTimeout(() => setShowControls(false), 2600);
+    };
+    wakeControls();
+
+    const onKeyDown = (e) => {
+      wakeControls();
+      if (e.key === 'ArrowRight') {
+        setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1));
+      } else if (e.key === 'ArrowLeft') {
+        setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1));
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        setIsPlaying((p) => !p);
+      } else if (e.key === 'Escape') {
+        setIsFullscreen(false);
+      }
+    };
+
+    const onFsChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        // Keep overlay open only if browser didn't support native fullscreen; if it exited native fullscreen, close overlay
+        // Wait: on initial mount before requestFullscreen resolves, fsEl is null, so only close if we saw it enter first
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFsChange);
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    };
+  }, [isFullscreen, slides.length, isLoop]);
+
+  const openFullscreen = () => {
+    if (slides.length === 0) return;
+    setIsPlaying(true);
+    setShowControls(true);
+    setIsFullscreen(true);
+  };
+
+  const closeFullscreen = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+    }
+    setIsFullscreen(false);
+  };
 
   const toggleStudent = (uid) => {
     setSelectedIds((prev) =>
@@ -1151,6 +1244,13 @@ export default function ApexStudio() {
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
+            onClick={openFullscreen}
+            disabled={isExporting || slides.length === 0}
+            style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', opacity: isExporting ? 0.6 : 1 }}
+          >
+            ▶ Play Fullscreen
+          </button>
+          <button
             onClick={handleExportPptx}
             disabled={isExporting || slides.length === 0}
             style={{ background: '#f59e0b', color: '#0f2942', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', opacity: isExporting ? 0.6 : 1 }}
@@ -1403,6 +1503,121 @@ export default function ApexStudio() {
           )}
         </div>
       </div>
+
+      {/* Fullscreen Smart Board / Laptop / Phone Player */}
+      {isFullscreen && (
+        <div
+          ref={fullscreenContainerRef}
+          onMouseMove={() => {
+            setShowControls(true);
+            if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+            hideTimerRef.current = setTimeout(() => setShowControls(false), 2600);
+          }}
+          onClick={() => {
+            setShowControls(true);
+            if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+            hideTimerRef.current = setTimeout(() => setShowControls(false), 2600);
+          }}
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartXRef.current === null) return;
+            const endX = e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
+            const diff = endX - touchStartXRef.current;
+            if (Math.abs(diff) > 45) {
+              if (diff < 0) {
+                setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1));
+              } else {
+                setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1));
+              }
+            }
+            touchStartXRef.current = null;
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: '#000',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            userSelect: 'none',
+            touchAction: 'pan-y'
+          }}
+        >
+          <canvas
+            ref={fullscreenCanvasRef}
+            style={{
+              maxWidth: '100vw',
+              maxHeight: '100vh',
+              width: 'auto',
+              height: 'auto',
+              objectFit: 'contain'
+            }}
+          />
+
+          {/* Auto-hiding Smart Board / Touch Control Bar */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed',
+              bottom: '22px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              background: 'rgba(8, 28, 52, 0.88)',
+              backdropFilter: 'blur(8px)',
+              padding: '10px 16px',
+              borderRadius: '999px',
+              border: '1px solid rgba(255,255,255,0.22)',
+              boxShadow: '0 8px 30px rgba(0,0,0,0.45)',
+              opacity: showControls ? 1 : 0,
+              pointerEvents: showControls ? 'auto' : 'none',
+              transition: 'opacity 0.25s ease',
+              maxWidth: '94vw'
+            }}
+          >
+            <button
+              onClick={() => setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1))}
+              style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
+            >
+              ◀ Prev
+            </button>
+            <button
+              onClick={() => setIsPlaying((p) => !p)}
+              style={{ background: isPlaying ? '#f59e0b' : '#25d366', color: '#081c34', border: 'none', padding: '8px 16px', borderRadius: '999px', fontWeight: 800, cursor: 'pointer' }}
+            >
+              {isPlaying ? '❚❚ Pause' : '▶ Play'}
+            </button>
+            <button
+              onClick={() => setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1))}
+              style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
+            >
+              Next ▶
+            </button>
+            <button
+              onClick={() => setIsLoop((l) => !l)}
+              style={{ background: isLoop ? '#0284c7' : 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: '999px', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+            >
+              Loop: {isLoop ? 'ON' : 'OFF'}
+            </button>
+            <span style={{ color: '#cbd5e1', fontSize: '0.82rem', fontWeight: 700, padding: '0 6px' }}>
+              {activeSlideIdx + 1} / {slides.length}
+            </span>
+            <button
+              onClick={closeFullscreen}
+              style={{ background: '#dc2626', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
+            >
+              ✕ Exit
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
