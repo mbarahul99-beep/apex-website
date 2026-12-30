@@ -501,24 +501,37 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
     nLines.forEach((ln, i) => ctx.fillText(ln, cx, curY + i * 86));
     curY += nLines.length * 86 + 20;
 
-    // Slanted light-blue parallelogram tag
-    ctx.font = '800 36px "Plus Jakarta Sans", Inter, sans-serif';
-    const rW = Math.min(W - 140, Math.max(300, ctx.measureText(ribbonTag).width + 96));
-    const rH = 64;
+    // Slanted light-blue parallelogram tag (auto-wraps cleanly so it never clips)
+    ctx.font = '800 32px "Plus Jakarta Sans", Inter, sans-serif';
+    const maxRTextW = W - 220;
+    const rLines = wrapTextLines(ctx, ribbonTag, maxRTextW).slice(0, 2);
+    const maxRLineW = Math.max(...rLines.map((l) => ctx.measureText(l).width), 220);
+    const rW = Math.min(W - 120, maxRLineW + 96);
+    const rH = rLines.length === 1 ? 64 : rLines.length * 42 + 24;
     drawSlantedRibbon(ctx, cx - rW / 2, curY, rW, rH, 20, '#bae6fd', false);
     ctx.fillStyle = '#003057';
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(ribbonTag, cx, curY + rH / 2 + 1);
-    curY += rH + 34;
+    rLines.forEach((ln, idx) => {
+      const ly = curY + rH / 2 + (idx - (rLines.length - 1) / 2) * 40;
+      ctx.fillText(ln, cx, ly);
+    });
+    curY += rH + 30;
 
-    // Dark navy pill with building icon + divider + text
-    ctx.font = '700 34px Inter, sans-serif';
-    const pillTextW = ctx.measureText(collegePillText).width;
-    const pillW = Math.min(W - 100, pillTextW + 148);
-    const pillH = 84;
+    // Dark navy pill with building icon + divider + text (auto-shrinks if long)
+    let pillFontPx = 32;
+    ctx.font = `700 ${pillFontPx}px Inter, sans-serif`;
+    const maxPillTextW = W - 260;
+    while (pillFontPx > 22 && ctx.measureText(collegePillText).width > maxPillTextW) {
+      pillFontPx -= 2;
+      ctx.font = `700 ${pillFontPx}px Inter, sans-serif`;
+    }
+    const pillTextW = Math.min(maxPillTextW, ctx.measureText(collegePillText).width);
+    const pillW = Math.min(W - 96, pillTextW + 148);
+    const pillH = 82;
     const pillX = cx - pillW / 2;
     ctx.fillStyle = '#003057';
-    drawRoundedRect(ctx, pillX, curY, pillW, pillH, 42);
+    drawRoundedRect(ctx, pillX, curY, pillW, pillH, 41);
     ctx.fill();
 
     drawFooterIcons(ctx, 'college', pillX + 46, curY + pillH / 2, 34, '#ffffff');
@@ -528,7 +541,7 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(collegePillText, pillX + 98, curY + pillH / 2 + 1);
+    ctx.fillText(collegePillText, pillX + 98, curY + pillH / 2 + 1, maxPillTextW);
   } else {
     // 16:9 Widescreen Layout — Exact Match to Reference Image
     const pX = 185;
@@ -565,45 +578,61 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
     ctx.stroke();
 
     // Right Typography Block
-    const blockX = pX + pW + 100;
-    const maxInfoW = W - 100 - blockX;
-    const centerY = (pY + pY + pH) / 2 - 12;
+    const blockX = pX + pW + 90;
+    const maxInfoW = W - 76 - blockX;
+    const centerY = (pY + pY + pH) / 2 - 10;
 
-    ctx.font = '800 94px Outfit, Inter, sans-serif';
+    ctx.font = '800 90px Outfit, Inter, sans-serif';
     const nLines = wrapTextLines(ctx, slide.name, maxInfoW).slice(0, 2);
-    const totalBlockH = nLines.length * 102 + 24 + 66 + 38 + 86;
+
+    ctx.font = '800 34px "Plus Jakarta Sans", Inter, sans-serif';
+    const rLines = wrapTextLines(ctx, ribbonTag, maxInfoW - 92).slice(0, 2);
+    const rH = rLines.length === 1 ? 66 : rLines.length * 44 + 26;
+
+    const totalBlockH = nLines.length * 98 + 22 + rH + 36 + 86;
     let curY = centerY - totalBlockH / 2;
 
     // Vertical blue accent bar spanning Name + Slanted Ribbon
-    const barH = nLines.length * 102 + 24 + 66;
+    const barH = nLines.length * 98 + 22 + rH;
     ctx.fillStyle = '#0284c7';
     drawRoundedRect(ctx, blockX - 36, curY + 8, 5, barH - 12, 2.5);
     ctx.fill();
 
     // Oversized Student Name
     ctx.fillStyle = '#081c34';
+    ctx.font = '800 90px Outfit, Inter, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    nLines.forEach((ln, i) => ctx.fillText(ln, blockX, curY + i * 102));
-    curY += nLines.length * 102 + 24;
+    nLines.forEach((ln, i) => ctx.fillText(ln, blockX, curY + i * 98));
+    curY += nLines.length * 98 + 22;
 
-    // Slanted light-blue parallelogram tag
-    ctx.font = '800 38px "Plus Jakarta Sans", Inter, sans-serif';
-    const rW = Math.min(maxInfoW, Math.max(300, ctx.measureText(ribbonTag).width + 96));
-    const rH = 66;
+    // Slanted light-blue parallelogram tag (centered inside rW, wraps cleanly!)
+    ctx.font = '800 34px "Plus Jakarta Sans", Inter, sans-serif';
+    const maxRLineW = Math.max(...rLines.map((l) => ctx.measureText(l).width), 220);
+    const rW = Math.min(maxInfoW, maxRLineW + 96);
     drawSlantedRibbon(ctx, blockX, curY, rW, rH, 22, '#bae6fd', false);
     ctx.fillStyle = '#003057';
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(ribbonTag, blockX + rW / 2, curY + rH / 2 + 1);
-    curY += rH + 40;
+    rLines.forEach((ln, idx) => {
+      const ly = curY + rH / 2 + (idx - (rLines.length - 1) / 2) * 42;
+      ctx.fillText(ln, blockX + rW / 2, ly);
+    });
+    curY += rH + 36;
 
-    // Dark navy pill with college building icon + vertical divider + text
-    ctx.font = '700 36px Inter, sans-serif';
-    const pillTextW = ctx.measureText(collegePillText).width;
+    // Dark navy pill with college building icon + vertical divider + text (auto-shrinks if long)
+    let pillFontPx = 34;
+    ctx.font = `700 ${pillFontPx}px Inter, sans-serif`;
+    const maxPillTextW = maxInfoW - 150;
+    while (pillFontPx > 22 && ctx.measureText(collegePillText).width > maxPillTextW) {
+      pillFontPx -= 2;
+      ctx.font = `700 ${pillFontPx}px Inter, sans-serif`;
+    }
+    const pillTextW = Math.min(maxPillTextW, ctx.measureText(collegePillText).width);
     const pillW = Math.min(maxInfoW, pillTextW + 150);
-    const pillH = 88;
+    const pillH = 86;
     ctx.fillStyle = '#003057';
-    drawRoundedRect(ctx, blockX, curY, pillW, pillH, 44);
+    drawRoundedRect(ctx, blockX, curY, pillW, pillH, 43);
     ctx.fill();
 
     drawFooterIcons(ctx, 'college', blockX + 48, curY + pillH / 2, 36, '#ffffff');
@@ -613,7 +642,7 @@ function drawSlideToCanvas(ctx, slide, W, H, logoImg, studentImg, zoomFactor = 1
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(collegePillText, blockX + 104, curY + pillH / 2 + 1);
+    ctx.fillText(collegePillText, blockX + 104, curY + pillH / 2 + 1, maxPillTextW);
   }
 }
 
@@ -835,9 +864,9 @@ export default function ApexStudio() {
     };
   }, [isFullscreen, slides.length, isLoop]);
 
-  const openFullscreen = () => {
+  const openFullscreen = (autoPlay = true) => {
     if (slides.length === 0) return;
-    setIsPlaying(true);
+    setIsPlaying(autoPlay);
     setShowControls(true);
     setIsFullscreen(true);
   };
@@ -1244,11 +1273,18 @@ export default function ApexStudio() {
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
-            onClick={openFullscreen}
+            onClick={() => openFullscreen(true)}
             disabled={isExporting || slides.length === 0}
             style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', opacity: isExporting ? 0.6 : 1 }}
           >
-            ▶ Play Fullscreen
+            ▶ Auto-Play Fullscreen
+          </button>
+          <button
+            onClick={() => openFullscreen(false)}
+            disabled={isExporting || slides.length === 0}
+            style={{ background: '#0f2942', color: '#fff', border: '1px solid rgba(255,255,255,0.35)', padding: '10px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', opacity: isExporting ? 0.6 : 1 }}
+          >
+            👆 Swipe Mode
           </button>
           <button
             onClick={handleExportPptx}
@@ -1513,26 +1549,33 @@ export default function ApexStudio() {
             if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
             hideTimerRef.current = setTimeout(() => setShowControls(false), 2600);
           }}
-          onClick={() => {
+          onPointerDown={(e) => {
+            touchStartXRef.current = e.clientX;
+          }}
+          onPointerUp={(e) => {
             setShowControls(true);
             if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
             hideTimerRef.current = setTimeout(() => setShowControls(false), 2600);
-          }}
-          onTouchStart={(e) => {
-            touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(e) => {
-            if (touchStartXRef.current === null) return;
-            const endX = e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
-            const diff = endX - touchStartXRef.current;
-            if (Math.abs(diff) > 45) {
-              if (diff < 0) {
-                setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1));
-              } else {
-                setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1));
+
+            if (touchStartXRef.current !== null) {
+              const diff = e.clientX - touchStartXRef.current;
+              touchStartXRef.current = null;
+              if (Math.abs(diff) > 45) {
+                if (diff < 0) {
+                  setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1));
+                } else {
+                  setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1));
+                }
+                return;
               }
             }
-            touchStartXRef.current = null;
+            // Tap left 20% = Prev, right 20% = Next (super handy on Smart Boards)
+            const w = window.innerWidth || 1000;
+            if (e.clientX > w * 0.8) {
+              setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1));
+            } else if (e.clientX < w * 0.2) {
+              setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1));
+            }
           }}
           style={{
             position: 'fixed',
@@ -1543,7 +1586,8 @@ export default function ApexStudio() {
             alignItems: 'center',
             justifyContent: 'center',
             userSelect: 'none',
-            touchAction: 'pan-y'
+            touchAction: 'pan-y',
+            cursor: 'grab'
           }}
         >
           <canvas
@@ -1557,12 +1601,14 @@ export default function ApexStudio() {
             }}
           />
 
-          {/* Auto-hiding Smart Board / Touch Control Bar */}
+          {/* Auto-hiding Smart Board / Touch Control Bar (positioned above footer) */}
           <div
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             style={{
               position: 'fixed',
-              bottom: '22px',
+              bottom: '68px',
               left: '50%',
               transform: 'translateX(-50%)',
               display: 'flex',
@@ -1570,7 +1616,7 @@ export default function ApexStudio() {
               gap: '8px',
               flexWrap: 'wrap',
               justifyContent: 'center',
-              background: 'rgba(8, 28, 52, 0.88)',
+              background: 'rgba(8, 28, 52, 0.90)',
               backdropFilter: 'blur(8px)',
               padding: '10px 16px',
               borderRadius: '999px',
@@ -1592,7 +1638,7 @@ export default function ApexStudio() {
               onClick={() => setIsPlaying((p) => !p)}
               style={{ background: isPlaying ? '#f59e0b' : '#25d366', color: '#081c34', border: 'none', padding: '8px 16px', borderRadius: '999px', fontWeight: 800, cursor: 'pointer' }}
             >
-              {isPlaying ? '❚❚ Pause' : '▶ Play'}
+              {isPlaying ? '❚❚ Auto: ON' : '👆 Swipe / Manual'}
             </button>
             <button
               onClick={() => setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1))}
