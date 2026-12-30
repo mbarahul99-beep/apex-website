@@ -1577,6 +1577,7 @@ export default function ApexStudio() {
               setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1));
             }
           }}
+          onDoubleClick={closeFullscreen}
           style={{
             position: 'fixed',
             inset: 0,
@@ -1601,67 +1602,69 @@ export default function ApexStudio() {
             }}
           />
 
-          {/* Auto-hiding Smart Board / Touch Control Bar (positioned above footer) */}
-          <div
-            onPointerDown={(e) => e.stopPropagation()}
-            onPointerUp={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: 'fixed',
-              bottom: '68px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              background: 'rgba(8, 28, 52, 0.90)',
-              backdropFilter: 'blur(8px)',
-              padding: '10px 16px',
-              borderRadius: '999px',
-              border: '1px solid rgba(255,255,255,0.22)',
-              boxShadow: '0 8px 30px rgba(0,0,0,0.45)',
-              opacity: showControls ? 1 : 0,
-              pointerEvents: showControls ? 'auto' : 'none',
-              transition: 'opacity 0.25s ease',
-              maxWidth: '94vw'
-            }}
-          >
-            <button
-              onClick={() => setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1))}
-              style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
+          {/* Auto-hiding Control Bar (hidden in Swipe Mode so screen stays 100% clean) */}
+          {isPlaying && (
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                position: 'fixed',
+                bottom: '68px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                background: 'rgba(8, 28, 52, 0.90)',
+                backdropFilter: 'blur(8px)',
+                padding: '10px 16px',
+                borderRadius: '999px',
+                border: '1px solid rgba(255,255,255,0.22)',
+                boxShadow: '0 8px 30px rgba(0,0,0,0.45)',
+                opacity: showControls ? 1 : 0,
+                pointerEvents: showControls ? 'auto' : 'none',
+                transition: 'opacity 0.25s ease',
+                maxWidth: '94vw'
+              }}
             >
-              ◀ Prev
-            </button>
-            <button
-              onClick={() => setIsPlaying((p) => !p)}
-              style={{ background: isPlaying ? '#f59e0b' : '#25d366', color: '#081c34', border: 'none', padding: '8px 16px', borderRadius: '999px', fontWeight: 800, cursor: 'pointer' }}
-            >
-              {isPlaying ? '❚❚ Auto: ON' : '👆 Swipe / Manual'}
-            </button>
-            <button
-              onClick={() => setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1))}
-              style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
-            >
-              Next ▶
-            </button>
-            <button
-              onClick={() => setIsLoop((l) => !l)}
-              style={{ background: isLoop ? '#0284c7' : 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: '999px', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
-            >
-              Loop: {isLoop ? 'ON' : 'OFF'}
-            </button>
-            <span style={{ color: '#cbd5e1', fontSize: '0.82rem', fontWeight: 700, padding: '0 6px' }}>
-              {activeSlideIdx + 1} / {slides.length}
-            </span>
-            <button
-              onClick={closeFullscreen}
-              style={{ background: '#dc2626', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
-            >
-              ✕ Exit
-            </button>
-          </div>
+              <button
+                onClick={() => setActiveSlideIdx((i) => (i <= 0 ? (isLoop ? slides.length - 1 : 0) : i - 1))}
+                style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                ◀ Prev
+              </button>
+              <button
+                onClick={() => setIsPlaying((p) => !p)}
+                style={{ background: '#f59e0b', color: '#081c34', border: 'none', padding: '8px 16px', borderRadius: '999px', fontWeight: 800, cursor: 'pointer' }}
+              >
+                ❚❚ Auto: ON
+              </button>
+              <button
+                onClick={() => setActiveSlideIdx((i) => (i >= slides.length - 1 ? (isLoop ? 0 : i) : i + 1))}
+                style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                Next ▶
+              </button>
+              <button
+                onClick={() => setIsLoop((l) => !l)}
+                style={{ background: isLoop ? '#0284c7' : 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: '999px', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+              >
+                Loop: {isLoop ? 'ON' : 'OFF'}
+              </button>
+              <span style={{ color: '#cbd5e1', fontSize: '0.82rem', fontWeight: 700, padding: '0 6px' }}>
+                {activeSlideIdx + 1} / {slides.length}
+              </span>
+              <button
+                onClick={closeFullscreen}
+                style={{ background: '#dc2626', color: '#fff', border: 'none', padding: '8px 14px', borderRadius: '999px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                ✕ Exit
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
