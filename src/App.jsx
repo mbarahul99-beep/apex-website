@@ -30,6 +30,7 @@ import {
 
 // Lazy-load the heavy Administrative Panel chunk
 const AdminPanel = React.lazy(() => import('./components/AdminPanel'));
+const ApexStudio = React.lazy(() => import('./components/ApexStudio'));
 
 // Resilient Error Boundary to ensure admin dashboard never shows blank screen
 class AdminErrorBoundary extends React.Component {
@@ -226,6 +227,19 @@ export default function App() {
   } else if (cleanCurrentPath.startsWith('/posts/')) {
     const slug = cleanCurrentPath.substring(7);
     viewComponent = <DynamicPostView slug={slug} navigate={navigate} />;
+  } else if (cleanCurrentPath === '/apex-studio') {
+    isStudentView = false;
+    viewComponent = (
+      <AdminErrorBoundary navigate={navigate}>
+        <React.Suspense fallback={
+          <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+            <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>Loading APEX Slide & Reel Studio...</div>
+          </div>
+        }>
+          <ApexStudio />
+        </React.Suspense>
+      </AdminErrorBoundary>
+    );
   } else if (cleanCurrentPath.startsWith('/admin')) {
     isStudentView = false;
     viewComponent = (
